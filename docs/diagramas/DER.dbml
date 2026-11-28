@@ -1,6 +1,7 @@
 // Tropa Livresca — Banco de Dados
 // Campos sem [not null] aceitam valores nulos.
 // IDs varchar(15) são gerados pelo PocketBase, não são autoincrementos numéricos.
+// Campos internos de autenticação do PocketBase foram omitidos.
 
 Table users_profile {
   id varchar(15) [pk, not null]
@@ -105,11 +106,12 @@ Table vendas {
   id varchar(15) [pk, not null]
   data date [not null]
   total decimal [not null]
-  metodo_pagamento decimal [not null]
   status_pagamento text [not null]
   endereco_entrega json
   status_entrega text [not null]
   fk_user_profile_id varchar(15)
+  forma_pagamento text
+  modalidade_entrega text
 }
 
 // Relacionamentos
@@ -121,6 +123,8 @@ Ref: enderecos.fk_user_profile_id > users_profile.id
 
 Ref: itens_venda.fk_livros_itens_id > livros.id
 Ref: itens_venda.fk_vendas_id > vendas.id
+
+Ref: livros.fk_user_profile_id > users_profile.id
 
 Ref: movimentacoes_financeiras.fk_vendas_id > vendas.id
 Ref: movimentacoes_financeiras.fk_user_profile_id > users_profile.id

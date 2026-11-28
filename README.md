@@ -29,11 +29,9 @@ tropa-livresca-pocket/
 ├── docs/
 │   ├── api/
 │   ├── backend-pocketbase/
-│   ├── database/
 │   ├── diagramas/
-│   ├── funcionalidades/
+│   ├── funcionalidades.md
 │   ├── arquitetura.md
-│   ├── autenticacao.md
 │   ├── deploy.md
 │   ├── portabilidade.md
 │   └── instalacao.md
