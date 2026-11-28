@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { FiChevronDown, FiX } from "react-icons/fi";
 import { FaSearch } from "react-icons/fa";
@@ -44,7 +43,6 @@ const PERIODOS = [
 ];
 
 const COLUNAS_TABELA = [
-  { id: "pedido", rotulo: "Pedido" },
   { id: "comprador", rotulo: "Comprador" },
   { id: "livros", rotulo: "Livros" },
   { id: "total", rotulo: "Total" },
@@ -78,46 +76,6 @@ const formatarPreco = (valor) =>
 
 const formatarData = (data) =>
   data ? new Date(data).toLocaleDateString("pt-BR") : "";
-
-function DropdownFiltro({ valor, opcoes, aberto, onToggle, onSelecionar }) {
-  const opcaoAtual = opcoes.find((opcao) => opcao.valor === valor) || opcoes[0];
-
-  return (
-    <div className={styles.selectWrapper}>
-      <button
-        type="button"
-        className={styles.selectDiv}
-        onClick={onToggle}
-        aria-expanded={aberto}
-      >
-        <span className={styles.selectTexto}>{opcaoAtual.rotulo}</span>
-
-        <FiChevronDown
-          className={`${styles.selectIcon} ${
-            aberto ? styles.selectIconAberto : ""
-          }`}
-        />
-      </button>
-
-      {aberto && (
-        <div className={styles.opcoes}>
-          {opcoes.map((opcao) => (
-            <button
-              key={opcao.valor || "todos"}
-              type="button"
-              className={`${styles.opcao} ${
-                valor === opcao.valor ? styles.opcaoSelecionada : ""
-              }`}
-              onClick={() => onSelecionar(opcao.valor)}
-            >
-              {opcao.rotulo}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 
 export default function Vendas() {
   const {
@@ -228,10 +186,9 @@ export default function Vendas() {
     setDropdownAberto(null);
   };
 
-  const alterarFiltro = (setter, valor) => {
+  const alterarFiltroPainel = (setter, valor) => {
     setter(valor);
     setPagina(1);
-    setDropdownAberto(null);
   };
 
   const alternarColuna = (id) => {
@@ -248,11 +205,11 @@ export default function Vendas() {
 
   const possuiFiltros = Boolean(
     busca.trim() ||
-      buscaAplicada ||
-      statusPagamento ||
-      statusEntrega ||
-      periodo ||
-      ordem !== "recentes",
+    buscaAplicada ||
+    statusPagamento ||
+    statusEntrega ||
+    periodo ||
+    ordem !== "recentes",
   );
 
   const executarAcao = async (vendaId, acao, sucesso) => {
@@ -354,6 +311,13 @@ export default function Vendas() {
     );
   };
 
+  const quantidadeFiltrosAtivos = [
+    statusPagamento,
+    statusEntrega,
+    periodo,
+    ordem !== "recentes",
+  ].filter(Boolean).length;
+
   return (
     <main className={styles.mainContainer}>
       <div className={styles.topo}>
@@ -414,48 +378,97 @@ export default function Vendas() {
             />
           </div>
 
-          <DropdownFiltro
-            valor={ordem}
-            opcoes={ORDENACOES}
-            aberto={dropdownAberto === "ordem"}
-            onToggle={() =>
-              setDropdownAberto(dropdownAberto === "ordem" ? null : "ordem")
-            }
-            onSelecionar={(valor) => alterarFiltro(setOrdem, valor)}
-          />
+          <div className={styles.selectWrapper}>
+            <button
+              type="button"
+              className={styles.selectDiv}
+              onClick={() =>
+                setDropdownAberto(
+                  dropdownAberto === "filtros" ? null : "filtros",
+                )
+              }
+              aria-expanded={dropdownAberto === "filtros"}
+            >
+              <span className={styles.selectTexto}>
+                Mais filtros
+                {quantidadeFiltrosAtivos > 0 && ` (${quantidadeFiltrosAtivos})`}
+              </span>
 
-          <DropdownFiltro
-            valor={statusPagamento}
-            opcoes={FILTROS_PAGAMENTO}
-            aberto={dropdownAberto === "pagamento"}
-            onToggle={() =>
-              setDropdownAberto(
-                dropdownAberto === "pagamento" ? null : "pagamento",
-              )
-            }
-            onSelecionar={(valor) => alterarFiltro(setStatusPagamento, valor)}
-          />
+              <FiChevronDown
+                className={`${styles.selectIcon} ${
+                  dropdownAberto === "filtros" ? styles.selectIconAberto : ""
+                }`}
+              />
+            </button>
 
-          <DropdownFiltro
-            valor={statusEntrega}
-            opcoes={FILTROS_ENTREGA}
-            aberto={dropdownAberto === "entrega"}
-            onToggle={() =>
-              setDropdownAberto(dropdownAberto === "entrega" ? null : "entrega")
-            }
-            onSelecionar={(valor) => alterarFiltro(setStatusEntrega, valor)}
-          />
+            {dropdownAberto === "filtros" && (
+              <div className={styles.painelFiltros}>
+                <label className={styles.campoFiltro}>
+                  <span>Ordenação</span>
+                  <select
+                    value={ordem}
+                    onChange={(e) =>
+                      alterarFiltroPainel(setOrdem, e.target.value)
+                    }
+                  >
+                    {ORDENACOES.map((opcao) => (
+                      <option key={opcao.valor} value={opcao.valor}>
+                        {opcao.rotulo}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
-          <DropdownFiltro
-            valor={periodo}
-            opcoes={PERIODOS}
-            aberto={dropdownAberto === "periodo"}
-            onToggle={() =>
-              setDropdownAberto(dropdownAberto === "periodo" ? null : "periodo")
-            }
-            onSelecionar={(valor) => alterarFiltro(setPeriodo, valor)}
-          />
+                <label className={styles.campoFiltro}>
+                  <span>Pagamento</span>
+                  <select
+                    value={statusPagamento}
+                    onChange={(e) =>
+                      alterarFiltroPainel(setStatusPagamento, e.target.value)
+                    }
+                  >
+                    {FILTROS_PAGAMENTO.map((opcao) => (
+                      <option key={opcao.valor || "todos"} value={opcao.valor}>
+                        {opcao.rotulo}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
+                <label className={styles.campoFiltro}>
+                  <span>Entrega</span>
+                  <select
+                    value={statusEntrega}
+                    onChange={(e) =>
+                      alterarFiltroPainel(setStatusEntrega, e.target.value)
+                    }
+                  >
+                    {FILTROS_ENTREGA.map((opcao) => (
+                      <option key={opcao.valor || "todas"} value={opcao.valor}>
+                        {opcao.rotulo}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className={styles.campoFiltro}>
+                  <span>Período</span>
+                  <select
+                    value={periodo}
+                    onChange={(e) =>
+                      alterarFiltroPainel(setPeriodo, e.target.value)
+                    }
+                  >
+                    {PERIODOS.map((opcao) => (
+                      <option key={opcao.valor || "todos"} value={opcao.valor}>
+                        {opcao.rotulo}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
+          </div>
           <div className={styles.selectWrapper}>
             <button
               type="button"
@@ -490,10 +503,6 @@ export default function Vendas() {
                 ))}
 
                 <div className={styles.divisorColunas} />
-
-                <span className={styles.colunaObrigatoria}>
-                  Ações (sempre visível)
-                </span>
 
                 <button
                   type="button"
@@ -531,7 +540,7 @@ export default function Vendas() {
             <table className={styles.tabela}>
               <thead>
                 <tr>
-                  {colunasVisiveis.includes("pedido") && <th>Pedido</th>}
+                  <th>Pedido</th>
                   {colunasVisiveis.includes("comprador") && <th>Comprador</th>}
                   {colunasVisiveis.includes("livros") && <th>Livros</th>}
                   {colunasVisiveis.includes("total") && <th>Total</th>}
@@ -553,18 +562,14 @@ export default function Vendas() {
 
                   return (
                     <tr key={venda.id}>
-                      {colunasVisiveis.includes("pedido") && (
-                        <td>
-                          <strong className={styles.numero}>
-                            #{venda.id}
-                          </strong>
-                          <small className={styles.data}>
-                            <span className={styles.numero}>
-                              {formatarData(venda.data)}
-                            </span>
-                          </small>
-                        </td>
-                      )}
+                      <td>
+                        <strong className={styles.numero}>#{venda.id}</strong>
+                        <small className={styles.data}>
+                          <span className={styles.numero}>
+                            {formatarData(venda.data)}
+                          </span>
+                        </small>
+                      </td>
 
                       {colunasVisiveis.includes("comprador") && (
                         <td>{venda.users_profile?.nome || "—"}</td>
@@ -631,27 +636,21 @@ export default function Vendas() {
                       {colunasVisiveis.includes("repasse") && (
                         <td>
                           {venda.repassado ? (
-                            <span
-                              className={`${styles.etiqueta} ${styles.ok}`}
-                            >
+                            <span className={`${styles.etiqueta} ${styles.ok}`}>
                               Repassado
                             </span>
                           ) : (
                             <span
                               className={`${styles.etiqueta} ${styles.valorRepasse}`}
                             >
-                              {formatarPreco(
-                                totalLivros * PERCENTUAL_AUTOR,
-                              )}
+                              {formatarPreco(totalLivros * PERCENTUAL_AUTOR)}
                             </span>
                           )}
                         </td>
                       )}
 
                       <td>
-                        <div className={styles.acoes}>
-                          {renderAcoes(venda)}
-                        </div>
+                        <div className={styles.acoes}>{renderAcoes(venda)}</div>
                       </td>
                     </tr>
                   );
