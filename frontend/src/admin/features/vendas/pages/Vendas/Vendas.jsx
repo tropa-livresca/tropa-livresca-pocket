@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { FiChevronDown, FiX } from "react-icons/fi";
 import { FaSearch } from "react-icons/fa";
@@ -9,6 +10,7 @@ import Paginacao from "../../../../../common/components/Paginacao/Paginacao";
 
 const POR_PAGINA = 10;
 const PERCENTUAL_AUTOR = 0.3;
+const CHAVE_COLUNAS = "vendas_colunas_visiveis";
 
 const ORDENACOES = [
   { valor: "recentes", rotulo: "Mais recentes" },
@@ -41,6 +43,34 @@ const PERIODOS = [
   { valor: "ano", rotulo: "Este ano" },
 ];
 
+const COLUNAS_TABELA = [
+  { id: "pedido", rotulo: "Pedido" },
+  { id: "comprador", rotulo: "Comprador" },
+  { id: "livros", rotulo: "Livros" },
+  { id: "total", rotulo: "Total" },
+  { id: "pagamento", rotulo: "Pagamento" },
+  { id: "entrega", rotulo: "Entrega" },
+  { id: "repasse", rotulo: "Repasse ao autor" },
+];
+
+const COLUNAS_PADRAO = COLUNAS_TABELA.map((coluna) => coluna.id);
+
+const carregarColunas = () => {
+  try {
+    const armazenadas = localStorage.getItem(CHAVE_COLUNAS);
+
+    if (!armazenadas) return COLUNAS_PADRAO;
+
+    const parseadas = JSON.parse(armazenadas);
+
+    if (!Array.isArray(parseadas)) return COLUNAS_PADRAO;
+
+    return COLUNAS_PADRAO.filter((id) => parseadas.includes(id));
+  } catch {
+    return COLUNAS_PADRAO;
+  }
+};
+
 const formatarPreco = (valor) =>
   `R$ ${Number(valor || 0)
     .toFixed(2)
@@ -54,7 +84,12 @@ function DropdownFiltro({ valor, opcoes, aberto, onToggle, onSelecionar }) {
 
   return (
     <div className={styles.selectWrapper}>
-      <button type="button" className={styles.selectDiv} onClick={onToggle}>
+      <button
+        type="button"
+        className={styles.selectDiv}
+        onClick={onToggle}
+        aria-expanded={aberto}
+      >
         <span className={styles.selectTexto}>{opcaoAtual.rotulo}</span>
 
         <FiChevronDown
@@ -67,15 +102,16 @@ function DropdownFiltro({ valor, opcoes, aberto, onToggle, onSelecionar }) {
       {aberto && (
         <div className={styles.opcoes}>
           {opcoes.map((opcao) => (
-            <div
+            <button
               key={opcao.valor || "todos"}
+              type="button"
               className={`${styles.opcao} ${
                 valor === opcao.valor ? styles.opcaoSelecionada : ""
               }`}
               onClick={() => onSelecionar(opcao.valor)}
             >
               {opcao.rotulo}
-            </div>
+            </button>
           ))}
         </div>
       )}
@@ -105,15 +141,30 @@ export default function Vendas() {
   const [buscaAplicada, setBuscaAplicada] = useState("");
   const [dropdownAberto, setDropdownAberto] = useState(null);
 
-  const obterPeriodo = (periodo) => {
+  const [statusPagamento, setStatusPagamento] = useState("");
+  const [statusEntrega, setStatusEntrega] = useState("");
+  const [periodo, setPeriodo] = useState("");
+  const [ordem, setOrdem] = useState("recentes");
+
+  const [colunasVisiveis, setColunasVisiveis] = useState(carregarColunas);
+
+  const obterPeriodo = (periodoSelecionado) => {
     const hoje = new Date();
     const inicio = new Date(hoje);
 
-    if (periodo === "7") inicio.setDate(hoje.getDate() - 6);
-    if (periodo === "30") inicio.setDate(hoje.getDate() - 29);
-    if (periodo === "90") inicio.setDate(hoje.getDate() - 89);
+    if (periodoSelecionado === "7") {
+      inicio.setDate(hoje.getDate() - 6);
+    }
 
-    if (periodo === "ano") {
+    if (periodoSelecionado === "30") {
+      inicio.setDate(hoje.getDate() - 29);
+    }
+
+    if (periodoSelecionado === "90") {
+      inicio.setDate(hoje.getDate() - 89);
+    }
+
+    if (periodoSelecionado === "ano") {
       inicio.setMonth(0, 1);
       inicio.setHours(0, 0, 0, 0);
     }
@@ -127,15 +178,10 @@ export default function Vendas() {
     };
 
     return {
-      dataInicio: periodo ? converterData(inicio) : "",
-      dataFim: periodo ? converterData(hoje) : "",
+      dataInicio: periodoSelecionado ? converterData(inicio) : "",
+      dataFim: periodoSelecionado ? converterData(hoje) : "",
     };
   };
-
-  const [statusPagamento, setStatusPagamento] = useState("");
-  const [statusEntrega, setStatusEntrega] = useState("");
-  const [periodo, setPeriodo] = useState("");
-  const [ordem, setOrdem] = useState("recentes");
 
   useEffect(() => {
     const { dataInicio, dataFim } = obterPeriodo(periodo);
@@ -159,6 +205,10 @@ export default function Vendas() {
     periodo,
     ordem,
   ]);
+
+  useEffect(() => {
+    localStorage.setItem(CHAVE_COLUNAS, JSON.stringify(colunasVisiveis));
+  }, [colunasVisiveis]);
 
   const handleBuscar = (e) => {
     e.preventDefault();
@@ -184,41 +234,60 @@ export default function Vendas() {
     setDropdownAberto(null);
   };
 
+  const alternarColuna = (id) => {
+    setColunasVisiveis((atuais) =>
+      atuais.includes(id)
+        ? atuais.filter((coluna) => coluna !== id)
+        : [...atuais, id],
+    );
+  };
+
+  const restaurarColunas = () => {
+    setColunasVisiveis(COLUNAS_PADRAO);
+  };
+
   const possuiFiltros = Boolean(
     busca.trim() ||
-    buscaAplicada ||
-    statusPagamento ||
-    statusEntrega ||
-    periodo ||
-    ordem !== "recentes",
+      buscaAplicada ||
+      statusPagamento ||
+      statusEntrega ||
+      periodo ||
+      ordem !== "recentes",
   );
 
   const executarAcao = async (vendaId, acao, sucesso) => {
     setEmAndamento(vendaId);
     setMensagem(null);
 
-    const erroAcao = await acao(vendaId);
+    try {
+      const erroAcao = await acao(vendaId);
 
-    setMensagem(
-      erroAcao
-        ? { tipo: "erro", texto: `Pedido #${vendaId}: ${erroAcao}` }
-        : { tipo: "sucesso", texto: `Pedido #${vendaId}: ${sucesso}` },
-    );
+      setMensagem(
+        erroAcao
+          ? { tipo: "erro", texto: `Pedido #${vendaId}: ${erroAcao}` }
+          : { tipo: "sucesso", texto: `Pedido #${vendaId}: ${sucesso}` },
+      );
 
-    setEmAndamento(null);
+      const { dataInicio, dataFim } = obterPeriodo(periodo);
 
-    const { dataInicio, dataFim } = obterPeriodo(periodo);
-
-    await buscarVendas(
-      pagina,
-      POR_PAGINA,
-      buscaAplicada,
-      statusPagamento,
-      statusEntrega,
-      dataInicio,
-      dataFim,
-      ordem,
-    );
+      await buscarVendas(
+        pagina,
+        POR_PAGINA,
+        buscaAplicada,
+        statusPagamento,
+        statusEntrega,
+        dataInicio,
+        dataFim,
+        ordem,
+      );
+    } catch {
+      setMensagem({
+        tipo: "erro",
+        texto: `Não foi possível executar a ação no pedido #${vendaId}.`,
+      });
+    } finally {
+      setEmAndamento(null);
+    }
   };
 
   const renderAcoes = (venda) => {
@@ -265,7 +334,7 @@ export default function Vendas() {
     if (venda.status_entrega === "A caminho") {
       botoes.push(
         <button
-          key="Entregue"
+          key="entregue"
           type="button"
           className={styles.botao}
           disabled={ocupado}
@@ -291,6 +360,7 @@ export default function Vendas() {
         <div className={styles.subcontainer}>
           <div>
             <h1 className={styles.titulo}>Gerenciar Pedidos</h1>
+
             <p>
               Acompanhe as vendas, o envio dos livros físicos e o repasse de
               <span className={styles.numero}>
@@ -386,6 +456,56 @@ export default function Vendas() {
             onSelecionar={(valor) => alterarFiltro(setPeriodo, valor)}
           />
 
+          <div className={styles.selectWrapper}>
+            <button
+              type="button"
+              className={styles.selectDiv}
+              onClick={() =>
+                setDropdownAberto(
+                  dropdownAberto === "colunas" ? null : "colunas",
+                )
+              }
+              aria-expanded={dropdownAberto === "colunas"}
+            >
+              <span className={styles.selectTexto}>Exibição de colunas</span>
+
+              <FiChevronDown
+                className={`${styles.selectIcon} ${
+                  dropdownAberto === "colunas" ? styles.selectIconAberto : ""
+                }`}
+              />
+            </button>
+
+            {dropdownAberto === "colunas" && (
+              <div className={styles.opcoes}>
+                {COLUNAS_TABELA.map((coluna) => (
+                  <label key={coluna.id} className={styles.opcaoColuna}>
+                    <input
+                      type="checkbox"
+                      checked={colunasVisiveis.includes(coluna.id)}
+                      onChange={() => alternarColuna(coluna.id)}
+                    />
+                    {coluna.rotulo}
+                  </label>
+                ))}
+
+                <div className={styles.divisorColunas} />
+
+                <span className={styles.colunaObrigatoria}>
+                  Ações (sempre visível)
+                </span>
+
+                <button
+                  type="button"
+                  className={styles.restaurarColunas}
+                  onClick={restaurarColunas}
+                >
+                  Restaurar padrão
+                </button>
+              </div>
+            )}
+          </div>
+
           <button type="submit" className={styles.btn}>
             <FaSearch />
             <span>Buscar</span>
@@ -398,7 +518,7 @@ export default function Vendas() {
           <p className={styles.mensagemErro}>{erro}</p>
         ) : vendas.length === 0 ? (
           <p className={styles.vazio}>
-            {busca.trim() ||
+            {buscaAplicada ||
             statusPagamento ||
             statusEntrega ||
             periodo ||
@@ -411,13 +531,15 @@ export default function Vendas() {
             <table className={styles.tabela}>
               <thead>
                 <tr>
-                  <th>Pedido</th>
-                  <th>Comprador</th>
-                  <th>Livros</th>
-                  <th>Total</th>
-                  <th>Pagamento</th>
-                  <th>Entrega</th>
-                  <th>Repasse ao autor</th>
+                  {colunasVisiveis.includes("pedido") && <th>Pedido</th>}
+                  {colunasVisiveis.includes("comprador") && <th>Comprador</th>}
+                  {colunasVisiveis.includes("livros") && <th>Livros</th>}
+                  {colunasVisiveis.includes("total") && <th>Total</th>}
+                  {colunasVisiveis.includes("pagamento") && <th>Pagamento</th>}
+                  {colunasVisiveis.includes("entrega") && <th>Entrega</th>}
+                  {colunasVisiveis.includes("repasse") && (
+                    <th>Repasse ao autor</th>
+                  )}
                   <th>Ações</th>
                 </tr>
               </thead>
@@ -425,86 +547,111 @@ export default function Vendas() {
               <tbody>
                 {vendas.map((venda) => {
                   const totalLivros = (venda.itens_venda || []).reduce(
-                    (acc, item) => acc + Number(item.subtotal),
+                    (acc, item) => acc + Number(item.subtotal || 0),
                     0,
                   );
 
                   return (
                     <tr key={venda.id}>
-                      <td>
-                        <strong className={styles.numero}>#{venda.id}</strong>
-                        <small className={styles.data}>
+                      {colunasVisiveis.includes("pedido") && (
+                        <td>
+                          <strong className={styles.numero}>
+                            #{venda.id}
+                          </strong>
+                          <small className={styles.data}>
+                            <span className={styles.numero}>
+                              {formatarData(venda.data)}
+                            </span>
+                          </small>
+                        </td>
+                      )}
+
+                      {colunasVisiveis.includes("comprador") && (
+                        <td>{venda.users_profile?.nome || "—"}</td>
+                      )}
+
+                      {colunasVisiveis.includes("livros") && (
+                        <td>
+                          <ul className={styles.livros}>
+                            {(venda.itens_venda || []).map((item, index) => (
+                              <li key={index}>
+                                <span className={styles.numero}>
+                                  {item.qtd}x
+                                </span>{" "}
+                                {item.livros?.titulo || "Livro"}{" "}
+                                <span className={styles.etiquetaMini}>
+                                  {item.fisico ? "Físico" : "E-book"}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </td>
+                      )}
+
+                      {colunasVisiveis.includes("total") && (
+                        <td>
                           <span className={styles.numero}>
-                            {formatarData(venda.data)}
+                            {formatarPreco(venda.total)}
                           </span>
-                        </small>
-                      </td>
+                        </td>
+                      )}
 
-                      <td>{venda.users_profile?.nome || "—"}</td>
-
-                      <td>
-                        <ul className={styles.livros}>
-                          {(venda.itens_venda || []).map((item, index) => (
-                            <li key={index}>
-                              <span className={styles.numero}>{item.qtd}x</span>{" "}
-                              {item.livros?.titulo || "Livro"}{" "}
-                              <span className={styles.etiquetaMini}>
-                                {item.fisico ? "Físico" : "E-book"}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </td>
-
-                      <td>
-                        <span className={styles.numero}>
-                          {formatarPreco(venda.total)}
-                        </span>
-                      </td>
-
-                      <td>
-                        <span
-                          className={`${styles.etiqueta} ${
-                            venda.status_pagamento === "Pago"
-                              ? styles.ok
-                              : venda.status_pagamento === "Cancelado"
-                                ? styles.cancelado
-                                : styles.pendente
-                          }`}
-                        >
-                          {venda.status_pagamento || "Pendente"}
-                        </span>
-                      </td>
-                      <td>
-                        <span
-                          className={`${styles.etiqueta} ${
-                            venda.status_entrega === "Pendente"
-                              ? styles.entregaPendente
-                              : venda.status_entrega === "Cancelado"
-                                ? styles.cancelado
-                                : ""
-                          }`}
-                        >
-                          {venda.status_entrega || "Não se aplica"}
-                        </span>
-                      </td>
-
-                      <td>
-                        {venda.repassado ? (
-                          <span className={`${styles.etiqueta} ${styles.ok}`}>
-                            Repassado
-                          </span>
-                        ) : (
+                      {colunasVisiveis.includes("pagamento") && (
+                        <td>
                           <span
-                            className={`${styles.etiqueta} ${styles.valorRepasse}`}
+                            className={`${styles.etiqueta} ${
+                              venda.status_pagamento === "Pago"
+                                ? styles.ok
+                                : venda.status_pagamento === "Cancelado"
+                                  ? styles.cancelado
+                                  : styles.pendente
+                            }`}
                           >
-                            {formatarPreco(totalLivros * PERCENTUAL_AUTOR)}
+                            {venda.status_pagamento || "Pendente"}
                           </span>
-                        )}
-                      </td>
+                        </td>
+                      )}
+
+                      {colunasVisiveis.includes("entrega") && (
+                        <td>
+                          <span
+                            className={`${styles.etiqueta} ${
+                              venda.status_entrega === "Pendente"
+                                ? styles.entregaPendente
+                                : venda.status_entrega === "Cancelado"
+                                  ? styles.cancelado
+                                  : ""
+                            }`}
+                          >
+                            {venda.status_entrega || "Não se aplica"}
+                          </span>
+                        </td>
+                      )}
+
+                      {colunasVisiveis.includes("repasse") && (
+                        <td>
+                          {venda.repassado ? (
+                            <span
+                              className={`${styles.etiqueta} ${styles.ok}`}
+                            >
+                              Repassado
+                            </span>
+                          ) : (
+                            <span
+                              className={`${styles.etiqueta} ${styles.valorRepasse}`}
+                            >
+                              {formatarPreco(
+                                totalLivros * PERCENTUAL_AUTOR,
+                              )}
+                            </span>
+                          )}
+                        </td>
+                      )}
 
                       <td>
-                        <div className={styles.acoes}>{renderAcoes(venda)}</div>
+                        <div className={styles.acoes}>
+                          {renderAcoes(venda)}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -517,10 +664,10 @@ export default function Vendas() {
         {meta?.totalPages > 1 && (
           <div className={styles.paginacao}>
             <Paginacao
-              totalPaginas={meta?.totalPages}
+              totalPaginas={meta.totalPages}
               paginaAtual={pagina}
               onMudarPagina={setPagina}
-              totalItems={meta?.totalItems}
+              totalItems={meta.totalItems}
             />
           </div>
         )}

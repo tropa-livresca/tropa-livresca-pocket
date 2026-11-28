@@ -55,23 +55,23 @@
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
- min-height: 46px;
-    padding: 0.7rem 1.4rem;
-    border: 1px solid #c9998d;
-    border-radius: 0.75rem;
-    background: transparent;
-    color: #67170c;
-    font-family: inherit;
-    font-size: 0.9rem;
-    font-weight: 500;
+  min-height: 46px;
+  padding: 0.7rem 1.4rem;
+  border: 1px solid #c9998d;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: #67170c;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
   cursor: pointer;
   transition: 0.3s;
 }
 
 .limpar:hover:not(:disabled) {
-     border-color: #67170c;
-    background: #67170c;
-    color: #fffdf7;
+  border-color: #67170c;
+  background: #67170c;
+  color: #fffdf7;
 }
 
 .limpar:disabled {
@@ -254,7 +254,6 @@
 }
 
 .tabelaWrapper {
-
   overflow-x: auto;
   border-radius: 1.5rem;
   background: #fffdf7 !important;
@@ -263,7 +262,7 @@
     0 2px 6px rgba(103, 23, 12, 0.05);
 }
 
-.paginacao{
+.paginacao {
   margin-top: 3rem;
 }
 
@@ -537,6 +536,51 @@
   color: var(--cor-texto-muted);
   font-size: 1rem;
   text-align: center;
+}
+
+.opcaoColuna {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.opcaoColuna input {
+  accent-color: #4d1f18;
+  cursor: pointer;
+}
+
+.divisorColunas {
+  height: 1px;
+  background-color: #e5ded2;
+  margin: 6px 0;
+}
+
+.colunaObrigatoria {
+  display: block;
+  padding: 9px 12px;
+  font-size: 0.85rem;
+  color: #7a6a5b;
+  cursor: not-allowed;
+}
+
+.restaurarColunas {
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  color: #4d1f18;
+  text-align: left;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.restaurarColunas:hover {
+  background-color: #f5eee2;
 }
 
 @media (max-width: 1400px) {
