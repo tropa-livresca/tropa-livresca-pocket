@@ -450,8 +450,7 @@
   transition: 0.3s;
 }
 
-
-.revisar:hover{
+.revisar:hover {
   background-color: #67170c !important;
   border-color: #67170c;
   color: #fffdf7 !important;

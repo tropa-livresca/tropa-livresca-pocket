@@ -472,7 +472,9 @@ export default function MeusGanhos() {
                       </button>
 
                       <span>
-                        Página <span className={styles.numero2}>{pagina}</span> de <span className={styles.numero2}>{totalPaginas}</span>
+                        Página <span className={styles.numero2}>{pagina}</span>{" "}
+                        de{" "}
+                        <span className={styles.numero2}>{totalPaginas}</span>
                       </span>
 
                       <button

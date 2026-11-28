@@ -204,13 +204,13 @@ export default function AutorById() {
               aria-label="Ver livros anteriores"
               title="Ver livros anteriores"
             >
-            
               <FaChevronLeft aria-hidden="true" />
-               Anterior
+              Anterior
             </button>
 
             <span className={styles.indicadorPagina} aria-live="polite">
-              Página <span className={styles.num}>{paginaAtual}</span> de <span className={styles.num}>{meta.totalPages}</span>
+              Página <span className={styles.num}>{paginaAtual}</span> de{" "}
+              <span className={styles.num}>{meta.totalPages}</span>
             </span>
 
             <button
@@ -223,9 +223,8 @@ export default function AutorById() {
               }
               disabled={paginaAtual === meta.totalPages}
             >
-               Próximo
+              Próximo
               <FaChevronRight aria-hidden="true" />
-             
             </button>
           </nav>
         )}

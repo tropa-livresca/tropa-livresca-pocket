@@ -40,12 +40,12 @@ export default function Endereco() {
   const [idSelecionado, setIdSelecionado] = useState("");
 
   const executarExclusao = async (id) => {
-  await InativarEndereco(id);
+    await InativarEndereco(id);
 
-  if (idSelecionado === id) {
-    executarLimpar();
-  }
-};
+    if (idSelecionado === id) {
+      executarLimpar();
+    }
+  };
 
   useEffect(() => {
     BuscarEnderecos();

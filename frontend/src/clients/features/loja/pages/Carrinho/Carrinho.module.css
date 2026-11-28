@@ -666,8 +666,6 @@
   transition: 0.3s;
 }
 
-
-
 @media (max-width: 450px) {
   .enderecoObrigatorio {
     gap: 0.7rem;
@@ -690,7 +688,7 @@
 }
 
 @media (max-width: 1200px) and (min-width: 1101px) {
-   .produto {
+  .produto {
     gap: 0 !important;
   }
 }

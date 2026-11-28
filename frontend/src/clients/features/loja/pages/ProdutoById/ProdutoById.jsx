@@ -12,7 +12,7 @@ import {
 } from "react-icons/fa";
 
 import { useLivrosLoja } from "../../hooks/useLivrosLoja";
-import { useBibliotecaPessoal } from "../../hooks/useBibliotecaPessoal";
+import { apiFetch } from "../../../../../common/services/api";
 import { useCarrinho } from "../../hooks/useCarrinho";
 import { useAvaliacoes } from "../../hooks/useAvaliacoes";
 import ResumoAvaliacao from "../../components/Avaliacao/ResumoAvaliacao";
@@ -34,15 +34,14 @@ export default function ProdutoById() {
     useLivrosLoja();
 
   const { BuscarEnderecoPrincipal } = useEndereco();
-  const { adicionarItem } = useCarrinho();
-  const { buscarMeusLivros } = useBibliotecaPessoal();
+  const { itens, adicionarItem } = useCarrinho();
 
   const [formatoEscolhido, setFormato] = useState(null);
   const [qtd, setQtd] = useState(1);
-  const [adicionado, setAdicionado] = useState(false);
+  const [, setAdicionado] = useState(false);
   const [solicitandoLogin, setSolicitandoLogin] = useState(false);
   const [modalCarrinho, setModalCarrinho] = useState(false);
-  const [livroDigitalComprado, setLivroDigitalComprado] = useState(false);
+  const [statusPedidoDigital, setStatusPedidoDigital] = useState(null);
   const [verificandoCompra, setVerificandoCompra] = useState(false);
   const [erroVerificacaoCompra, setErroVerificacaoCompra] = useState(false);
 
@@ -73,39 +72,57 @@ export default function ProdutoById() {
   useEffect(() => {
     let ativo = true;
 
-    setLivroDigitalComprado(false);
+    setStatusPedidoDigital(null);
     setErroVerificacaoCompra(false);
 
     if (!signed || authCarregando || !id) {
       setVerificandoCompra(false);
+
       return () => {
         ativo = false;
       };
     }
 
-    setVerificandoCompra(true);
+    const verificarPedido = async () => {
+      setVerificandoCompra(true);
 
-    buscarMeusLivros(1, 1, "", "", "", "", "", id)
-      .then((livrosComprados) => {
-        if (!ativo) return;
+      try {
+        const response = await apiFetch(
+          `/api/v1/clients/loja/livro-digital/${id}/verificar`,
+        );
 
-        if (livrosComprados === null) {
-          setErroVerificacaoCompra(true);
-          return;
+        if (!response.ok) {
+          throw new Error("Não foi possível verificar o pedido.");
         }
 
-        setLivroDigitalComprado(
-          livrosComprados.some((item) => String(item.id) === String(id)),
-        );
-      })
-      .finally(() => {
-        if (ativo) setVerificandoCompra(false);
-      });
+        const resultado = await response.json();
+
+        if (ativo) {
+          setStatusPedidoDigital(resultado.statusPagamento);
+        }
+      } catch (erro) {
+        console.error("Erro ao verificar pedido digital:", erro);
+
+        if (ativo) {
+          setErroVerificacaoCompra(true);
+        }
+      } finally {
+        if (ativo) {
+          setVerificandoCompra(false);
+        }
+      }
+    };
+
+    verificarPedido();
 
     return () => {
       ativo = false;
     };
-  }, [id, signed, authCarregando, buscarMeusLivros]);
+  }, [id, signed, authCarregando]);
+
+  const livroDigitalNoCarrinho = itens.some(
+    (item) => String(item.id) === String(id) && item.tipo === "Digital",
+  );
 
   if (carregando) {
     return <Carregando mensagem="Carregando livro..." />;
@@ -154,7 +171,7 @@ export default function ProdutoById() {
   };
 
   const handleAdicionarCarrinho = () => {
-    if (authCarregando) return;
+    if (authCarregando || verificandoCompra) return;
 
     if (!signed) {
       setSolicitandoLogin(true);
@@ -162,6 +179,20 @@ export default function ProdutoById() {
     }
 
     if (!formato) return;
+
+    if (
+      formato === "Digital" &&
+      (statusPedidoDigital === "Pago" ||
+        statusPedidoDigital === "Pendente" ||
+        erroVerificacaoCompra)
+    ) {
+      return;
+    }
+
+    if (formato === "Digital" && livroDigitalNoCarrinho) {
+      navigate("/carrinho");
+      return;
+    }
 
     adicionarItem({
       id,
@@ -369,24 +400,40 @@ export default function ProdutoById() {
                 </label>
               )}
 
-              {livroDigitalComprado && (
-                <div role="status">
-                  <div className={styles.avisoLivroComprado}>
-                    <p>Você já comprou a versão digital deste livro.</p>
-                  </div>
+              {statusPedidoDigital === "Pago" && (
+                <div className={styles.avisoLivroComprado} role="status">
+                  <p>Você já comprou a versão digital deste livro.</p>
+                </div>
+              )}
+
+              {statusPedidoDigital === "Pendente" && formato === "Digital" && (
+                <div className={styles.avisoLivroComprado} role="status">
+                  <p>
+                    Você já possui um pedido pendente deste livro digital.
+                    Finalize ou cancele-o antes de outra compra.
+                  </p>
                 </div>
               )}
 
               {erroVerificacaoCompra && (
                 <p className={styles.avisoVerificacao} role="alert">
-                  Não foi possível verificar se você já comprou este livro
-                  digitalmente.
+                  Não foi possível verificar seus pedidos. Tente novamente mais
+                  tarde.
                 </p>
               )}
 
-              {livroDigitalComprado && formato === "Digital" ? (
+              {statusPedidoDigital === "Pago" && formato === "Digital" ? (
                 <Link to="/bibliotecapessoal" className={styles.btnCarrinho}>
                   Acessar biblioteca pessoal
+                </Link>
+              ) : statusPedidoDigital === "Pendente" &&
+                formato === "Digital" ? (
+                <button type="button" className={styles.btnCarrinho} disabled>
+                  Pedido digital pendente
+                </button>
+              ) : livroDigitalNoCarrinho && formato === "Digital" ? (
+                <Link to="/carrinho" className={styles.btnCarrinho}>
+                  Livro já está no carrinho
                 </Link>
               ) : (
                 <button
@@ -400,7 +447,7 @@ export default function ProdutoById() {
                 >
                   <FaShoppingCart />
                   {verificandoCompra
-                    ? "Verificando compra..."
+                    ? "Verificando pedido..."
                     : "Adicionar ao carrinho"}
                 </button>
               )}

@@ -51,16 +51,16 @@
   font-size: 1.4rem;
 }
 
-.parcelamento34{
- font-family: none;
- margin-top: 0.5rem;
- margin-bottom: 0.5rem;
- color:#67170c;
- background: #fff8d7 !important;
-    border: 1px solid #e2c77c !important;
-    border-radius: 1rem !important;
-    padding: 0.8rem !important;
- font-size: 1rem;
+.parcelamento34 {
+  font-family: none;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  color: #67170c;
+  background: #fff8d7 !important;
+  border: 1px solid #e2c77c !important;
+  border-radius: 1rem !important;
+  padding: 0.8rem !important;
+  font-size: 1rem;
 }
 
 .formTitulo span {
@@ -122,17 +122,16 @@
   font-variant-numeric: lining-nums;
 }
 
-
-.erro{
-   width: 100%;
+.erro {
+  width: 100%;
   padding: 1rem;
   box-sizing: border-box;
-  border:1px solid red;
-  color:red;
-  border-radius:1rem;
+  border: 1px solid red;
+  color: red;
+  border-radius: 1rem;
 }
 
-.erro p{
+.erro p {
   font-size: 1rem;
   color: var(--cor-texto-muted);
 }
@@ -301,7 +300,7 @@
 }
 
 .opcaoSelecionada:hover {
-  border:2px solid #67170c;
+  border: 2px solid #67170c;
 }
 
 .opcaoSelecionada > span {

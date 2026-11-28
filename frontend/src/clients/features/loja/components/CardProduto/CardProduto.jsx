@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
-import { FiShoppingCart } from "react-icons/fi";
 import styles from "./CardProduto.module.css";
 
-export default function CardProduto({ livro, aoAdicionar }) {
+export default function CardProduto({ livro }) {
   const livroId = livro.id || livro.ISBN;
   const nomeAutor =
     livro.autor ||
@@ -11,22 +10,7 @@ export default function CardProduto({ livro, aoAdicionar }) {
       : "Autor Desconhecido");
   const precoFisico = livro.precoFisico ?? livro.preco_fisico;
   const precoDigital = livro.precoDigital ?? livro.preco_digital;
-  const urlCapa =
-    livro.capa?.frente || null;
-
-  const handleAdicionarCarrinho = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (aoAdicionar) {
-      aoAdicionar({
-        id: livroId,
-        titulo: livro.titulo,
-        autor: nomeAutor,
-        capa: urlCapa,
-        preco: precoDigital ?? precoFisico ?? 0,
-      });
-    }
-  };
+  const urlCapa = livro.capa?.frente || null;
 
   return (
     <div className={styles.card}>

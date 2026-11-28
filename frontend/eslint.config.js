@@ -6,20 +6,29 @@ import prettier from "eslint-config-prettier";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores(["dist"]),
+  globalIgnores([
+    "node_modules/**",
+    "dist/**",
+    ".vite_cache/**",
+    "coverage/**",
+  ]),
+
   {
     files: ["**/*.{js,jsx}"],
+
     extends: [
       js.configs.recommended,
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,
     ],
+
     languageOptions: {
       globals: globals.browser,
       parserOptions: {
         ecmaFeatures: { jsx: true },
       },
     },
+
     rules: {
       "react-hooks/exhaustive-deps": "off",
       "react-hooks/set-state-in-effect": "off",
@@ -41,6 +50,7 @@ export default defineConfig([
       ],
 
       "no-undef": "error",
+
       "no-unused-vars": [
         "error",
         {

@@ -34,10 +34,7 @@ export const useDadosBancarios = () => {
         },
       );
 
-      const json = await lerResposta(
-        res,
-        "Erro ao buscar os dados bancários",
-      );
+      const json = await lerResposta(res, "Erro ao buscar os dados bancários");
       setDadosBancarios(extrairDadosBancarios(json));
     } catch (err) {
       console.error("Problema ao buscar os dados bancários:", err);

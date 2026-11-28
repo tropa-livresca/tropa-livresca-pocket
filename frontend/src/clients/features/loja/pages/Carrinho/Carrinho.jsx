@@ -408,11 +408,10 @@ export default function Carrinho() {
             )}
 
             {precisaCadastrarEndereco && (
-                <Link to="/perfil/endereco" className={styles.btnend}>
-                  Cadastrar endereço
-                </Link>
+              <Link to="/perfil/endereco" className={styles.btnend}>
+                Cadastrar endereço
+              </Link>
             )}
-
 
             {(!possuiLivroFisico || possuiEndereco) && (
               <button

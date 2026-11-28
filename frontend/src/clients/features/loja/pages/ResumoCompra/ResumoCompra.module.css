@@ -113,7 +113,6 @@
   min-width: 0;
   text-align: left;
   width: 100%;
-
 }
 
 .confirmacaoTexto h3 {
@@ -151,7 +150,7 @@
   border-radius: 0.5rem;
   font-size: 0.85rem;
   cursor: pointer;
-   background: #fff8d7;
+  background: #fff8d7;
   border: 1px solid #e2c77c;
   color: #67170c;
 }
