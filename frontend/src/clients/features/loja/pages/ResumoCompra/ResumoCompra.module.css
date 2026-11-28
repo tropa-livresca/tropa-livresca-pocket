@@ -1,3 +1,4 @@
+
 .main {
   width: 100%;
 }
@@ -113,7 +114,6 @@
   min-width: 0;
   text-align: left;
   width: 100%;
-
 }
 
 .confirmacaoTexto h3 {
@@ -138,11 +138,73 @@
 }
 
 .botaoPrimario,
-.botaoSecundario {
+.botaoSecundario,
+.cancelando {
   padding: 0.5rem;
   border-radius: 0.5rem;
   font-size: 0.85rem;
   cursor: pointer;
+}
+
+.acoesPedido {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.acoesPedido .botaoPrimario2,
+.acoesPedido .cancelando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.6rem;
+  border-radius: 0.6rem;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.botaoPrimario2 {
+  margin-top: 1rem;
+  margin-bottom: 1.2rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  background: #67170c;
+  border: 1.5px solid #67170c;
+  color: #ede6b3;
+  text-decoration: none;
+}
+
+.botaoPrimario2:hover {
+  background: #ffbb33;
+  color: #ede6b3;
+  border-color: #ffbb33;
+  transition: 0.3s;
+}
+
+.cancelando {
+  margin-top: 0;
+  background: #67170c;
+  border: 1.5px solid #67170c;
+  color: #ede6b3;
+}
+
+.cancelando:hover:not(:disabled) {
+  background: #ffbb33;
+  border-color: #ffbb33;
+  transition: 0.3s;
+}
+
+.cancelando:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .botaoSecundario2 {
@@ -151,7 +213,7 @@
   border-radius: 0.5rem;
   font-size: 0.85rem;
   cursor: pointer;
-   background: #fff8d7;
+  background: #fff8d7;
   border: 1px solid #e2c77c;
   color: #67170c;
 }
@@ -204,5 +266,11 @@
   .botaoPrimario,
   .botaoSecundario {
     width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .acoesPedido {
+    grid-template-columns: 1fr;
   }
 }

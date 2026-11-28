@@ -102,9 +102,7 @@
 
 .ex {
   display: block;
-  margin-bottom: 1.2rem;
-  padding-bottom: 0.9rem;
-  border-bottom: 1px solid #e3d5ad;
+  margin: 0;
   color: #67170c;
   font-family: "Jacques Francois", serif;
   font-size: 1.3rem;
@@ -254,18 +252,22 @@
   color: red !important;
 }
 
-.filtrosExtrato {
+.cabecalhoExtrato {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.8rem;
   margin-bottom: 0.7rem;
+  padding-bottom: 1.3rem;
+  border-bottom: 1px solid #e3d5ad;
 }
 
-.filtrosExtrato label {
+.cartao .descricaoExtrato {
+  margin: 0.3rem 0 0;
   color: var(--cor-texto-muted);
   font-size: 0.95rem;
+  text-align: left;
 }
 
 .selectCustom {
@@ -283,7 +285,7 @@
   gap: 0.75rem;
   padding: 0.7rem 0.9rem;
   border-radius: 0.75rem;
- background-color: #fffdf7;
+  background-color: #fffdf7;
   border: 1px solid #67170c;
   color: #67170c;
   font-family: inherit;
@@ -295,8 +297,8 @@
 
 .selectBotao:hover,
 .selectBotao:focus {
-   background-color: #ffecc9;
-   transition: 0.25s;
+  background-color: #ffecc9;
+  transition: 0.25s;
 }
 
 .selectBotao svg {
@@ -345,11 +347,10 @@
   transition: 0.3s;
 }
 
-
 .tabelaContainer {
   width: 100%;
   overflow-x: auto;
-    margin-top: 1.3rem;
+  margin-top: 1.3rem;
   border: 1px solid #e3d5ad;
   border-radius: 0.9rem;
   scrollbar-width: thin;

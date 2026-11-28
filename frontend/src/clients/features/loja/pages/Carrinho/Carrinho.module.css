@@ -687,10 +687,18 @@
   .produto {
     gap: 0 !important;
   }
+
+  .cabecalhoProdutos{
+    gap: 0 !important;
+  }
 }
 
 @media (max-width: 1200px) and (min-width: 1101px) {
    .produto {
+    gap: 0 !important;
+  }
+
+  .cabecalhoProdutos{
     gap: 0 !important;
   }
 }

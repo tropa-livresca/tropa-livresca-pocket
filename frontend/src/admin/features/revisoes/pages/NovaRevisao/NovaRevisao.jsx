@@ -143,8 +143,8 @@ export default function NovaRevisao() {
                 height="650px"
               >
                 <div className={styles.oi2}>
-                <p>
-                  Seu navegador não suporta a exibição de PDFs.{" "}
+                  <p>Seu navegador não suporta a exibição de PDFs.</p>
+
                   <a
                     href={livro.manuscritoUrl}
                     download
@@ -153,7 +153,6 @@ export default function NovaRevisao() {
                   >
                     Clique aqui para baixar o arquivo.
                   </a>
-                </p>
                 </div>
               </object>
             ) : (
