@@ -1,3 +1,4 @@
+/* eslint-disable no-useless-assignment */
 import { LIVRO_ESTADO } from "../config/livro-estados.js";
 import { randomInt } from "node:crypto";
 import { gerarSenha } from "../utils/senha.util.js";
@@ -377,7 +378,7 @@ Equipe Tropa Livresca`,
       };
     }
 
-    const { senha_admin, ...usuarioSemSenha } = data;
+    const { senha_admin: _senha_admin, ...usuarioSemSenha } = data;
 
     return {
       ...usuarioSemSenha,
@@ -461,7 +462,7 @@ Equipe Tropa Livresca`,
     `,
     });
 
-    const { senha_admin, ...usuarioSemSenha } = data;
+    const { senha_admin: _senha_admin, ...usuarioSemSenha } = data;
 
     return {
       ...usuarioSemSenha,

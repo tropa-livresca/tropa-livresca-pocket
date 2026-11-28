@@ -131,6 +131,21 @@ export class LojaController {
     }
   }
 
+  static async verificarPedidoLivroDigital(req, res, next) {
+    try {
+      const { livroId } = req.params;
+
+      const resultado = await LojaService.verificarPedidoLivroDigital(
+        req.user?.id,
+        livroId,
+      );
+
+      return res.status(200).json(resultado);
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async cancelarPedido(req, res, next) {
     try {
       const usuarioId = req.user?.id;

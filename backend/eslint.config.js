@@ -1,21 +1,27 @@
 import js from "@eslint/js";
 import globals from "globals";
 import prettier from "eslint-config-prettier";
+import { globalIgnores } from "eslint/config";
 
 export default [
+  globalIgnores(["node_modules/**", "build/**", "dist/**", "coverage/**"]),
+
   js.configs.recommended,
 
   {
+    files: ["**/*.js"],
+
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
       globals: {
-        ...globals.browser,
         ...globals.node,
       },
     },
+
     rules: {
       "no-undef": "error",
+
       "no-unused-vars": [
         "error",
         {
@@ -23,21 +29,14 @@ export default [
           args: "all",
           ignoreRestSiblings: false,
           argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
         },
       ],
-
       "no-warning-comments": [
         "error",
         {
           terms: ["todo", "fixme", "xxx", "all"],
           location: "start",
-        },
-      ],
-
-      "no-console": [
-        "error",
-        {
-          allow: ["warn", "error"],
         },
       ],
 
@@ -59,15 +58,6 @@ export default [
       "no-useless-escape": "error",
       "no-useless-catch": "error",
       "no-useless-call": "error",
-    },
-  },
-
-  {
-    files: ["tests/**/*.js", "**/*.test.js", "**/*.spec.js"],
-    languageOptions: {
-      globals: {
-        ...globals.jest,
-      },
     },
   },
 

@@ -57,6 +57,24 @@ export class LojaService {
     return LojaModel.baixarLivroDigital(livroId, usuarioId);
   }
 
+  static async verificarPedidoLivroDigital(usuarioId, livroId) {
+    if (!usuarioId) errorUsuarioId();
+
+    if (!livroId || !String(livroId).trim()) {
+      error(400, "Identificador do livro inválido.");
+    }
+
+    const statusPagamento = await LojaModel.verificarPedidoLivroDigital(
+      usuarioId,
+      String(livroId).trim(),
+    );
+
+    return {
+      possuiPedido: Boolean(statusPagamento),
+      statusPagamento,
+    };
+  }
+
   static async buscarLivros({
     page = 1,
     limit = 12,
@@ -156,11 +174,13 @@ export class LojaService {
     { itens, enderecoId, modalidadeEntrega },
   ) {
     if (!usuarioId) errorUsuarioId();
+
     const modalidade = modalidadeEntrega?.toLowerCase();
 
     if (!["pac", "sedex", "digital"].includes(modalidade)) {
       error(400, "Modalidade de entrega inválida.");
     }
+
     if (!Array.isArray(itens) || itens.length === 0) {
       error(400, "Não há como realizar compra sem itens da venda.");
     }
@@ -213,15 +233,33 @@ export class LojaService {
       };
     });
 
+    // Identifica os livros digitais do pedido.
+    const livrosDigitais = itensVenda
+      .filter((item) => !item.fisico)
+      .map((item) => String(item.fk_livros_itens_id));
+
+    // Impede a inclusão duplicada do mesmo livro digital no carrinho.
+    if (new Set(livrosDigitais).size !== livrosDigitais.length) {
+      error(409, "O carrinho contém livros digitais duplicados.");
+    }
+
+    // Verifica pedidos pendentes e compras já pagas do usuário.
+    if (livrosDigitais.length > 0) {
+      await LojaModel.validarLivrosDigitaisDuplicados(
+        usuarioId,
+        livrosDigitais,
+      );
+    }
+
     const itensFisicos = itensVenda.filter((item) => item.fisico);
     const possuiLivroFisico = itensFisicos.length > 0;
 
     // Valida a modalidade conforme os formatos presentes no pedido.
-    if (possuiLivroFisico && modalidadeEntrega === "digital") {
+    if (possuiLivroFisico && modalidade === "digital") {
       error(400, "Selecione PAC ou SEDEX para os livros físicos.");
     }
 
-    if (!possuiLivroFisico && modalidadeEntrega !== "digital") {
+    if (!possuiLivroFisico && modalidade !== "digital") {
       error(400, "Pedidos somente digitais não possuem frete.");
     }
 
@@ -257,8 +295,7 @@ export class LojaService {
         })),
       );
 
-      const modalidadeSelecionada =
-        modalidadeEntrega === "pac" ? "PAC" : "SEDEX";
+      const modalidadeSelecionada = modalidade === "pac" ? "PAC" : "SEDEX";
 
       const freteSelecionado = opcoesFrete.find(
         (opcao) => opcao.modalidade === modalidadeSelecionada,

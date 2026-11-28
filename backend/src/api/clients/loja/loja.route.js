@@ -33,6 +33,12 @@ router.get(
 
 router.patch("/venda/:id/cancelada", checkAuth, LojaController.cancelarPedido);
 
+router.get(
+  "/livro-digital/:livroId/verificar",
+  checkAuth,
+  LojaController.verificarPedidoLivroDigital,
+);
+
 router.get("/:id", LojaController.buscarLivroById);
 
 router.patch("/status/:id", checkAuth, LojaController.mudarStatusPagamento);
