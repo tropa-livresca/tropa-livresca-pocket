@@ -17,19 +17,17 @@ Este documento descreve as rotas de autenticação, gerenciamento de sessão e a
 
 ## Autenticação de clientes
 
-| Método HTTP | Rota                         | Controller               | Middleware  | Descrição                                                   |
-| :---------- | :--------------------------- | :----------------------- | :---------- | :---------------------------------------------------------- |
-| POST        | `/signup`                    | `signup`                 | —           | Realiza o cadastro de um novo usuário.                      |
-| POST        | `/signin`                    | `signin`                 | —           | Realiza a autenticação de um usuário.                       |
-| POST        | `/signout`                   | `signout`                | —           | Encerra a sessão do usuário.                                |
-| POST        | `/refresh`                   | `refreshSession`         | —           | Atualiza a sessão de autenticação.                          |
-| POST        | `/session`                   | `setSession`             | —           | Configura a sessão de autenticação.                         |
-| POST        | `/redefinir-senha`           | `redefinirSenha`         | —           | Processa a redefinição de senha.                            |
-| POST        | `/esquecer-senha`            | `esqueciSenha`           | —           | Inicia o processo de recuperação de senha.                  |
-| GET         | `/callback-redefinir-senha/` | `callbackRedefinirSenha` | —           | Processa o callback do fluxo de redefinição de senha.       |
-| PATCH       | `/senha`                     | `atualizarSenhaAntiga`   | `checkAuth` | Atualiza a senha do usuário autenticado.                    |
-| GET         | `/session`                   | `getSession`             | `checkAuth` | Consulta os dados da sessão do usuário autenticado.         |
-| GET         | `/perfil`                    | `getSession`             | `checkAuth` | Consulta os dados do perfil por meio da sessão autenticada. |
+| Método HTTP | Rota              | Controller             | Middleware  | Descrição                                                   |
+| :---------- | :---------------- | :--------------------- | :---------- | :---------------------------------------------------------- |
+| POST        | `/signup`         | `signup`               | —           | Realiza o cadastro de um novo usuário.                      |
+| POST        | `/signin`         | `signin`               | —           | Realiza a autenticação de um usuário.                       |
+| POST        | `/signout`        | `signout`              | —           | Encerra a sessão do usuário.                                |
+| POST        | `/refresh`        | `refreshSession`       | —           | Atualiza a sessão de autenticação.                          |
+| POST        | `/session`        | `setSession`           | —           | Configura a sessão de autenticação.                         |
+| POST        | `/esquecer-senha` | `esqueciSenha`         | —           | Inicia o processo de recuperação de senha.                  |
+| PATCH       | `/senha`          | `atualizarSenhaAntiga` | `checkAuth` | Atualiza a senha do usuário autenticado.                    |
+| GET         | `/session`        | `getSession`           | `checkAuth` | Consulta os dados da sessão do usuário autenticado.         |
+| GET         | `/perfil`         | `getSession`           | `checkAuth` | Consulta os dados do perfil por meio da sessão autenticada. |
 
 ## Middlewares de autenticação
 
@@ -47,4 +45,3 @@ Este documento descreve as rotas de autenticação, gerenciamento de sessão e a
 - As alterações de senha utilizam `PATCH`.
 - As consultas de sessão utilizam `GET`.
 - A rota `/session-adm-master` possui verificação específica para administradores master.
-- A rota `/callback-redefinir-senha/` está documentada com a barra final conforme sua declaração no arquivo de rotas.

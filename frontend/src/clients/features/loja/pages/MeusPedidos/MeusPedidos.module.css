@@ -104,6 +104,12 @@
   cursor: pointer;
 }
 
+.cancelado {
+  background: #fce4e4;
+  color: #b42318;
+  border: 1px solid #f1b5b5;
+}
+
 .btnbuscar {
   border: none;
   padding: 1rem 1.5rem;

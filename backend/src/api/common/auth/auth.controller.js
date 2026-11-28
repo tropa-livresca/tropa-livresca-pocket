@@ -1,10 +1,7 @@
 import PocketBase from "pocketbase";
 import { AuthService } from "./auth.service.js";
 
-import {
-  POCKETBASE_URL,
-  FRONTEND_URL,
-} from "../../common/config/environment.js";
+import { POCKETBASE_URL } from "../../common/config/environment.js";
 
 import { criarClienteAdminPocketBase } from "../../common/config/pocketbase.js";
 
@@ -70,20 +67,6 @@ export class AuthController {
       id: usuario.id,
       email: usuario.email,
     };
-  }
-
-  static async callbackRedefinirSenha(req, res) {
-    const token = req.query?.token;
-
-    if (!token) {
-      return res.redirect(
-        `${FRONTEND_URL}/auth/redefinir-senha?erro=token_ausente`,
-      );
-    }
-
-    return res.redirect(
-      `${FRONTEND_URL}/auth/redefinir-senha?token=${encodeURIComponent(token)}`,
-    );
   }
 
   static async signup(req, res, next) {

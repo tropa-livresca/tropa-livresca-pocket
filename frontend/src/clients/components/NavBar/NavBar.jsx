@@ -6,7 +6,12 @@ import styles from "./NavBar.module.css";
 import logo from "../../../common/images/logo.webp";
 
 import { FaUserCircle } from "react-icons/fa";
-import { FiDollarSign, FiLogOut, FiPackage } from "react-icons/fi";
+import {
+  FiDollarSign,
+  FiLogOut,
+  FiPackage,
+  FiShoppingCart,
+} from "react-icons/fi";
 
 export default function NavBar() {
   const { perfil, getPerfil } = usePerfil();
@@ -71,10 +76,10 @@ export default function NavBar() {
             <Link to="/loja">Loja</Link>
             <ul className={styles.subtema}>
               <li>
-                <Link to="/carrinho">Carrinho</Link>
+                <Link to="/loja">Loja</Link>
               </li>
               <li>
-                <Link to="/loja">Loja</Link>
+                <Link to="/carrinho">Carrinho</Link>
               </li>
               <li>
                 <Link to="/bibliotecapessoal">Biblioteca Pessoal</Link>
@@ -162,7 +167,14 @@ export default function NavBar() {
                     <FiPackage className={styles.menuIcon} />
                     Meus Pedidos
                   </Link>
-
+                  <Link
+                    to="/carrinho"
+                    className={styles.menuItem}
+                    onClick={() => setMenuUsuario(false)}
+                  >
+                    <FiShoppingCart className={styles.menuIcon} />
+                    Meu Carrinho
+                  </Link>
                   <Link
                     to="/meus-ganhos"
                     className={styles.menuItem}
