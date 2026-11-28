@@ -54,6 +54,29 @@ export class LojaController {
     }
   }
 
+  static async atualizarFormaPagamento(req, res, next) {
+    try {
+      const vendaId = String(req.params.id ?? "").trim();
+      const { formaPagamento } = req.body;
+
+      if (!vendaId) {
+        return res.status(400).json({
+          mensagem: "Identificador do pedido inválido.",
+        });
+      }
+
+      const venda = await LojaService.atualizarFormaPagamento(
+        vendaId,
+        req.user?.id,
+        formaPagamento,
+      );
+
+      return res.status(200).json({ venda });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async buscarLivros(req, res, next) {
     try {
       const {
@@ -108,13 +131,26 @@ export class LojaController {
     }
   }
 
+  static async cancelarPedido(req, res, next) {
+    try {
+      const usuarioId = req.user?.id;
+      const vendaId = req.params.id;
+
+      const venda = await LojaService.cancelarPedido(vendaId, usuarioId);
+
+      return res.status(200).json({ venda });
+    } catch (err) {
+      next(err);
+    }
+  }
   static async realizarVenda(req, res, next) {
     try {
-      const { itens, enderecoId } = req.body;
+      const { itens, enderecoId, modalidadeEntrega } = req.body;
 
       const venda = await LojaService.realizarVenda(req.user?.id, {
         itens,
         enderecoId,
+        modalidadeEntrega,
       });
 
       return res.status(201).json({ venda });

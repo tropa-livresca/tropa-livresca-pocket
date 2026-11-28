@@ -4,7 +4,7 @@ import { apiFetch } from "../../../../common/services/api";
 const lerErro = async (response, padrao) => {
   try {
     const json = await response.json();
-    return json.error || json.message || padrao;
+    return json.mensagem || json.error || json.message || padrao;
   } catch {
     return padrao;
   }
@@ -16,36 +16,111 @@ export const useCompra = () => {
   const [pedido, setPedido] = useState(null);
   const [pedidos, setPedidos] = useState([]);
 
-  const criarPedido = useCallback(async (itensCarrinho, enderecoId) => {
+  const cancelarPedido = useCallback(async (vendaId) => {
     setCarregando(true);
     setErro(null);
-    try {
-      const itens = itensCarrinho.map((item) => ({
-        livroId: String(item.id ?? "").trim(),
-        fisico: item.tipo === "Físico",
-        qtd: Number(item.quantidade) || 1,
-      }));
 
-      const response = await apiFetch("/api/v1/clients/loja/venda", {
-        method: "POST",
-        body: JSON.stringify({ itens, enderecoId }),
-      });
+    try {
+      const response = await apiFetch(
+        `/api/v1/clients/loja/venda/${vendaId}/cancelada`,
+        {
+          method: "PATCH",
+        },
+      );
 
       if (!response.ok) {
         throw new Error(
-          await lerErro(response, "Não foi possível criar o pedido."),
+          await lerErro(response, "Não foi possível cancelar o pedido."),
         );
       }
 
-      const venda = await response.json();
-      return venda.venda;
+      return true;
     } catch (err) {
       setErro(err.message);
-      return null;
+      return false;
     } finally {
       setCarregando(false);
     }
   }, []);
+
+  const atualizarFormaPagamento = useCallback(
+    async (vendaId, formaPagamento) => {
+      setCarregando(true);
+      setErro(null);
+
+      try {
+        const response = await apiFetch(
+          `/api/v1/clients/loja/venda/${vendaId}/forma-pagamento`,
+          {
+            method: "PATCH",
+            body: JSON.stringify({ formaPagamento }),
+          },
+        );
+
+        if (!response.ok) {
+          throw new Error(
+            await lerErro(
+              response,
+              "Não foi possível atualizar a forma de pagamento.",
+            ),
+          );
+        }
+
+        const { venda } = await response.json();
+
+        setPedido((atual) =>
+          atual && String(atual.id) === String(vendaId)
+            ? {
+                ...atual,
+                forma_pagamento: venda?.forma_pagamento || formaPagamento,
+              }
+            : atual,
+        );
+
+        return true;
+      } catch (err) {
+        setErro(err.message);
+        return false;
+      } finally {
+        setCarregando(false);
+      }
+    },
+    [],
+  );
+
+  const criarPedido = useCallback(
+    async (itensCarrinho, enderecoId, modalidadeEntrega) => {
+      setCarregando(true);
+      setErro(null);
+      try {
+        const itens = itensCarrinho.map((item) => ({
+          livroId: String(item.id ?? "").trim(),
+          fisico: item.tipo === "Físico",
+          qtd: Number(item.quantidade) || 1,
+        }));
+
+        const response = await apiFetch("/api/v1/clients/loja/venda", {
+          method: "POST",
+          body: JSON.stringify({ itens, enderecoId, modalidadeEntrega }),
+        });
+
+        if (!response.ok) {
+          throw new Error(
+            await lerErro(response, "Não foi possível criar o pedido."),
+          );
+        }
+
+        const venda = await response.json();
+        return venda.venda;
+      } catch (err) {
+        setErro(err.message);
+        return null;
+      } finally {
+        setCarregando(false);
+      }
+    },
+    [],
+  );
 
   const pagarPedido = useCallback(async (vendaId) => {
     setCarregando(true);
@@ -187,7 +262,9 @@ export const useCompra = () => {
     erro,
     pedido,
     pedidos,
+    atualizarFormaPagamento,
     reenviarEmailLivrosDigitais,
+    cancelarPedido,
     criarPedido,
     pagarPedido,
     buscarPedido,

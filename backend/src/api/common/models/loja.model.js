@@ -309,101 +309,133 @@ export class LojaModel {
   }
 
   static async consultarVendas({
-  page = 1,
-  limit = 10,
-  busca = "",
-  statusPagamento = "",
-  statusEntrega = "",
-  dataInicio = "",
-  dataFim = "",
-  ordem = "recentes",
-}) {
-  const pb = await criarClienteModel();
+    page = 1,
+    limit = 10,
+    busca = "",
+    statusPagamento = "",
+    statusEntrega = "",
+    dataInicio = "",
+    dataFim = "",
+    ordem = "recentes",
+  }) {
+    const pb = await criarClienteModel();
 
-  try {
-    const filtros = [];
-    const parametros = {};
+    try {
+      const filtros = [];
+      const parametros = {};
 
-    if (busca.trim()) {
-      filtros.push("id ~ {:busca}");
-      parametros.busca = busca.trim();
-    }
+      if (busca.trim()) {
+        filtros.push("id ~ {:busca}");
+        parametros.busca = busca.trim();
+      }
 
-    if (statusPagamento) {
-      filtros.push("status_pagamento = {:statusPagamento}");
-      parametros.statusPagamento = statusPagamento;
-    }
+      if (statusPagamento) {
+        filtros.push("status_pagamento = {:statusPagamento}");
+        parametros.statusPagamento = statusPagamento;
+      }
 
-    if (statusEntrega) {
-      filtros.push("status_entrega = {:statusEntrega}");
-      parametros.statusEntrega = statusEntrega;
-    }
+      if (statusEntrega) {
+        filtros.push("status_entrega = {:statusEntrega}");
+        parametros.statusEntrega = statusEntrega;
+      }
 
-    if (dataInicio) {
-      filtros.push("data >= {:dataInicio}");
-      parametros.dataInicio = `${dataInicio} 00:00:00.000Z`;
-    }
+      if (dataInicio) {
+        filtros.push("data >= {:dataInicio}");
+        parametros.dataInicio = `${dataInicio} 00:00:00.000Z`;
+      }
 
-    if (dataFim) {
-      filtros.push("data <= {:dataFim}");
-      parametros.dataFim = `${dataFim} 23:59:59.999Z`;
-    }
+      if (dataFim) {
+        filtros.push("data <= {:dataFim}");
+        parametros.dataFim = `${dataFim} 23:59:59.999Z`;
+      }
 
-    const filtro =
-      filtros.length > 0
-        ? pb.filter(filtros.join(" && "), parametros)
-        : "";
+      const filtro =
+        filtros.length > 0 ? pb.filter(filtros.join(" && "), parametros) : "";
 
-    const ordenacoes = {
-      recentes: "-data",
-      antigos: "data",
-      maior_valor: "-total",
-      menor_valor: "total",
-    };
+      const ordenacoes = {
+        recentes: "-data",
+        antigos: "data",
+        maior_valor: "-total",
+        menor_valor: "total",
+      };
 
-    const resultado = await getListPocketBase(
-      pb.collection(COLECAO_VENDAS),
-      {
+      const resultado = await getListPocketBase(pb.collection(COLECAO_VENDAS), {
         page,
         limit,
         sort: ordenacoes[ordem] || "-data",
         expand: RELACAO_PERFIL,
         ...(filtro && { filter: filtro }),
-      },
-    );
+      });
 
-    const data = await Promise.all(
-      resultado.items.map(async (record) => {
-        const [itens, movimentacoes] = await Promise.all([
-          buscarItensVenda(pb, [record.id], {
-            expandLivros: true,
-            requestKey: null,
-          }),
-
-          pb.collection(COLECAO_MOVIMENTACOES).getFullList({
-            filter: pb.filter(`${RELACAO_VENDA} = {:id}`, {
-              id: record.id,
+      const data = await Promise.all(
+        resultado.items.map(async (record) => {
+          const [itens, movimentacoes] = await Promise.all([
+            buscarItensVenda(pb, [record.id], {
+              expandLivros: true,
+              requestKey: null,
             }),
-            requestKey: null,
-          }),
-        ]);
 
-        return {
-          ...mapearVenda(pb, record),
-          itens_venda: itens.map((item) => mapearItemVenda(pb, item)),
-          movimentacoes_financeiras: movimentacoes,
-        };
-      }),
-    );
+            pb.collection(COLECAO_MOVIMENTACOES).getFullList({
+              filter: pb.filter(`${RELACAO_VENDA} = {:id}`, {
+                id: record.id,
+              }),
+              requestKey: null,
+            }),
+          ]);
 
-    return {
-      data,
-      count: resultado.totalItems,
-    };
-  } catch (error) {
-    marcarErro(error);
+          return {
+            ...mapearVenda(pb, record),
+            itens_venda: itens.map((item) => mapearItemVenda(pb, item)),
+            movimentacoes_financeiras: movimentacoes,
+          };
+        }),
+      );
+
+      return {
+        data,
+        count: resultado.totalItems,
+      };
+    } catch (error) {
+      marcarErro(error);
+    }
   }
-}
+
+  static async atualizarFormaPagamento(vendaId, usuarioId, formaPagamento) {
+    const pb = await criarClienteModel();
+    const FORMAS_PAGAMENTO = ["cartao", "pix", "boleto"];
+    if (!FORMAS_PAGAMENTO.includes(formaPagamento)) {
+      const error = new Error("Forma de pagamento inválida.");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    try {
+      const venda = await pb.collection(COLECAO_VENDAS).getOne(vendaId);
+
+      if (venda[RELACAO_PERFIL] !== usuarioId) {
+        const error = new Error(
+          "Você não tem permissão para alterar este pedido.",
+        );
+        error.statusCode = 403;
+        throw error;
+      }
+
+      if (venda.status_pagamento !== "Pendente") {
+        const error = new Error(
+          "Não é possível alterar a forma de pagamento deste pedido.",
+        );
+        error.statusCode = 400;
+        throw error;
+      }
+
+      return await pb.collection(COLECAO_VENDAS).update(vendaId, {
+        forma_pagamento: formaPagamento,
+      });
+    } catch (error) {
+      if (error.statusCode) throw error;
+      marcarErro(error);
+    }
+  }
 
   static async consultarVenda(vendaId) {
     const pb = await criarClienteModel();
@@ -455,10 +487,20 @@ export class LojaModel {
       marcarErro(error);
     }
   }
+  static async cancelarPedido(vendaId) {
+    const pb = await criarClienteModel();
 
+    return await pb.collection(COLECAO_VENDAS).update(vendaId, {
+      status_pagamento: "Cancelado",
+      status_entrega: "Cancelado",
+    });
+  }
   static async realizarVenda(dadosVenda, itensVenda) {
     const pb = await criarClienteModel();
-    const dados = { ...dadosVenda };
+    const dados = {
+      ...dadosVenda,
+      forma_pagamento: dadosVenda.forma_pagamento || "",
+    };
 
     let venda;
 
@@ -467,7 +509,6 @@ export class LojaModel {
     } catch (error) {
       marcarErro(error);
     }
-
     const itensCriados = [];
 
     try {

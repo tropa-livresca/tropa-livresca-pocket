@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FiArrowLeft, FiDownload, FiFileText } from "react-icons/fi";
 
-import BotaoComprar from "../../components/BotaoComprar/BotaoComprar";
 import { useCompra } from "../../hooks/useCompra";
 import { useCarrinho } from "../../hooks/useCarrinho";
 
@@ -377,9 +376,17 @@ export default function PagamentoBoleto() {
   return (
     <main className={styles.container}>
       <div className={styles.topo}>
-        <Link to="/checkout" className={styles.voltar}>
+        <Link
+          to="/checkout"
+          state={{
+            pedido,
+            frete,
+            formaPagamento: "boleto",
+          }}
+          className={styles.voltar}
+        >
           <FiArrowLeft />
-          Voltar para o pagamento
+          Alterar forma de pagamento
         </Link>
       </div>
 
@@ -472,14 +479,20 @@ export default function PagamentoBoleto() {
           </p>
         </div>
 
-        <BotaoComprar
-          pedido={pedido}
-          handleConfirmar={() => {}}
-          handlePagar={handleEmitirBoleto}
-          carregando={confirmandoPagamento}
-          formaPagamento="boleto"
+        <button
+          type="button"
           className={styles.botao}
-        />
+          onClick={handleEmitirBoleto}
+          disabled={
+            !pedidoValido || confirmandoPagamento || pagamentoConfirmado
+          }
+        >
+          {confirmandoPagamento
+            ? "Processando..."
+            : pagamentoConfirmado
+              ? "Pagamento confirmado"
+              : "Confirmar pagamento (simulado)"}
+        </button>
       </section>
     </main>
   );
