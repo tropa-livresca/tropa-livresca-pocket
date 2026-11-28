@@ -1,9 +1,20 @@
+.coluna {
+  /* Reserva o espaço do menu no fluxo e estica até o fim da página
+     (cobre a área extra criada por dropdowns abertos e prints full-page). */
+  flex: 0 0 15.6rem;
+  width: 15.6rem;
+  background: #fffdf7;
+  border-right: 1px solid #d4b46a;
+  box-sizing: border-box;
+}
+
 .menu {
+  /* O menu em si fica sempre fixo na tela, com a altura da janela. */
   position: fixed;
   top: 5rem;
   left: 0;
   width: 15.6rem;
-  height: calc(100vh - 5rem);
+  height: calc(100dvh - 5rem);
   padding: 0.8rem 0.6rem;
   box-sizing: border-box;
   background: #fffdf7;

@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { FiChevronDown, FiX } from "react-icons/fi";
+import { FaSearch } from "react-icons/fa";
 import styles from "./Vendas.module.css";
 import { useVendas } from "../../hooks/useVendas";
 import useAdmin from "../../../../../common/hooks/useAdmin";
@@ -8,6 +10,37 @@ import Paginacao from "../../../../../common/components/Paginacao/Paginacao";
 const POR_PAGINA = 10;
 const PERCENTUAL_AUTOR = 0.3;
 
+const ORDENACOES = [
+  { valor: "recentes", rotulo: "Mais recentes" },
+  { valor: "antigos", rotulo: "Mais antigos" },
+  { valor: "maior_valor", rotulo: "Maior valor" },
+  { valor: "menor_valor", rotulo: "Menor valor" },
+];
+
+const FILTROS_PAGAMENTO = [
+  { valor: "", rotulo: "Todos os pagamentos" },
+  { valor: "Pago", rotulo: "Pago" },
+  { valor: "Pendente", rotulo: "Pendente" },
+  { valor: "Cancelado", rotulo: "Cancelado" },
+];
+
+const FILTROS_ENTREGA = [
+  { valor: "", rotulo: "Todas" },
+  { valor: "Pendente", rotulo: "Pendente" },
+  { valor: "A caminho", rotulo: "Em trânsito" },
+  { valor: "Entregue", rotulo: "Entregue" },
+  { valor: "Cancelado", rotulo: "Cancelada" },
+  { valor: "Não se aplica", rotulo: "Digital" },
+];
+
+const PERIODOS = [
+  { valor: "", rotulo: "Todo o período" },
+  { valor: "7", rotulo: "Últimos 7 dias" },
+  { valor: "30", rotulo: "Últimos 30 dias" },
+  { valor: "90", rotulo: "Últimos 90 dias" },
+  { valor: "ano", rotulo: "Este ano" },
+];
+
 const formatarPreco = (valor) =>
   `R$ ${Number(valor || 0)
     .toFixed(2)
@@ -15,6 +48,40 @@ const formatarPreco = (valor) =>
 
 const formatarData = (data) =>
   data ? new Date(data).toLocaleDateString("pt-BR") : "";
+
+function DropdownFiltro({ valor, opcoes, aberto, onToggle, onSelecionar }) {
+  const opcaoAtual = opcoes.find((opcao) => opcao.valor === valor) || opcoes[0];
+
+  return (
+    <div className={styles.selectWrapper}>
+      <button type="button" className={styles.selectDiv} onClick={onToggle}>
+        <span className={styles.selectTexto}>{opcaoAtual.rotulo}</span>
+
+        <FiChevronDown
+          className={`${styles.selectIcon} ${
+            aberto ? styles.selectIconAberto : ""
+          }`}
+        />
+      </button>
+
+      {aberto && (
+        <div className={styles.opcoes}>
+          {opcoes.map((opcao) => (
+            <div
+              key={opcao.valor || "todos"}
+              className={`${styles.opcao} ${
+                valor === opcao.valor ? styles.opcaoSelecionada : ""
+              }`}
+              onClick={() => onSelecionar(opcao.valor)}
+            >
+              {opcao.rotulo}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Vendas() {
   const {
@@ -36,6 +103,7 @@ export default function Vendas() {
 
   const [busca, setBusca] = useState("");
   const [buscaAplicada, setBuscaAplicada] = useState("");
+  const [dropdownAberto, setDropdownAberto] = useState(null);
 
   const obterPeriodo = (periodo) => {
     const hoje = new Date();
@@ -91,6 +159,7 @@ export default function Vendas() {
     periodo,
     ordem,
   ]);
+
   const handleBuscar = (e) => {
     e.preventDefault();
 
@@ -106,7 +175,23 @@ export default function Vendas() {
     setPeriodo("");
     setOrdem("recentes");
     setPagina(1);
+    setDropdownAberto(null);
   };
+
+  const alterarFiltro = (setter, valor) => {
+    setter(valor);
+    setPagina(1);
+    setDropdownAberto(null);
+  };
+
+  const possuiFiltros = Boolean(
+    busca.trim() ||
+    buscaAplicada ||
+    statusPagamento ||
+    statusEntrega ||
+    periodo ||
+    ordem !== "recentes",
+  );
 
   const executarAcao = async (vendaId, acao, sucesso) => {
     setEmAndamento(vendaId);
@@ -203,12 +288,29 @@ export default function Vendas() {
   return (
     <main className={styles.mainContainer}>
       <div className={styles.topo}>
-        <h1 className={styles.titulo}>Gerenciar Pedidos</h1>
-        <p>
-          Acompanhe as vendas, o envio dos livros físicos e o repasse de
-          <span className={styles.numero}> {PERCENTUAL_AUTOR * 100}%</span> aos
-          autores.
-        </p>
+        <div className={styles.subcontainer}>
+          <div>
+            <h1 className={styles.titulo}>Gerenciar Pedidos</h1>
+            <p>
+              Acompanhe as vendas, o envio dos livros físicos e o repasse de
+              <span className={styles.numero}>
+                {" "}
+                {PERCENTUAL_AUTOR * 100}%
+              </span>{" "}
+              aos autores.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className={styles.limpar}
+            onClick={limparFiltros}
+            disabled={!possuiFiltros}
+          >
+            <FiX />
+            Limpar Filtros
+          </button>
+        </div>
       </div>
 
       <div className={styles.container}>
@@ -228,75 +330,65 @@ export default function Vendas() {
           </p>
         )}
 
-        <form className={styles.filtros} onSubmit={handleBuscar}>
-          <input
-            type="text"
-            placeholder="Pesquisar pelo ID do pedido..."
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
+        <form className={styles.filtroForm} onSubmit={handleBuscar}>
+          <div className={styles.buscaWrapper}>
+            <FaSearch className={styles.buscaIcon} />
+
+            <input
+              type="text"
+              className={styles.inputBusca}
+              placeholder="ID do pedido..."
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              aria-label="ID do pedido"
+            />
+          </div>
+
+          <DropdownFiltro
+            valor={ordem}
+            opcoes={ORDENACOES}
+            aberto={dropdownAberto === "ordem"}
+            onToggle={() =>
+              setDropdownAberto(dropdownAberto === "ordem" ? null : "ordem")
+            }
+            onSelecionar={(valor) => alterarFiltro(setOrdem, valor)}
           />
 
-          <select
-            value={statusPagamento}
-            onChange={(e) => {
-              setStatusPagamento(e.target.value);
-              setPagina(1);
-            }}
-          >
-            <option value="">Todos os pagamentos</option>
-            <option value="Pago">Pago</option>
-            <option value="Pendente">Pendente</option>
-            <option value="Cancelado">Cancelado</option>
-          </select>
+          <DropdownFiltro
+            valor={statusPagamento}
+            opcoes={FILTROS_PAGAMENTO}
+            aberto={dropdownAberto === "pagamento"}
+            onToggle={() =>
+              setDropdownAberto(
+                dropdownAberto === "pagamento" ? null : "pagamento",
+              )
+            }
+            onSelecionar={(valor) => alterarFiltro(setStatusPagamento, valor)}
+          />
 
-          <select
-            value={statusEntrega}
-            onChange={(e) => {
-              setStatusEntrega(e.target.value);
-              setPagina(1);
-            }}
-          >
-            <option value="">Todas as entregas</option>
-            <option value="Pendente">Pendente</option>
-            <option value="A caminho">A caminho</option>
-            <option value="Entregue">Entregue</option>
-            <option value="Cancelado">Cancelado</option>
-            <option value="Não se aplica">Não se aplica</option>
-          </select>
+          <DropdownFiltro
+            valor={statusEntrega}
+            opcoes={FILTROS_ENTREGA}
+            aberto={dropdownAberto === "entrega"}
+            onToggle={() =>
+              setDropdownAberto(dropdownAberto === "entrega" ? null : "entrega")
+            }
+            onSelecionar={(valor) => alterarFiltro(setStatusEntrega, valor)}
+          />
 
-          <select
-            value={periodo}
-            onChange={(e) => {
-              setPeriodo(e.target.value);
-              setPagina(1);
-            }}
-          >
-            <option value="">Todo o período</option>
-            <option value="7">Últimos 7 dias</option>
-            <option value="30">Últimos 30 dias</option>
-            <option value="90">Últimos 90 dias</option>
-            <option value="ano">Este ano</option>
-          </select>
+          <DropdownFiltro
+            valor={periodo}
+            opcoes={PERIODOS}
+            aberto={dropdownAberto === "periodo"}
+            onToggle={() =>
+              setDropdownAberto(dropdownAberto === "periodo" ? null : "periodo")
+            }
+            onSelecionar={(valor) => alterarFiltro(setPeriodo, valor)}
+          />
 
-          <select
-            value={ordem}
-            onChange={(e) => {
-              setOrdem(e.target.value);
-              setPagina(1);
-            }}
-          >
-            <option value="recentes">Mais recentes</option>
-            <option value="antigos">Mais antigos</option>
-            <option value="maior_valor">Maior valor</option>
-            <option value="menor_valor">Menor valor</option>
-          </select>
-
-          <button type="submit" className={styles.btnBuscar}>
-            Buscar
-          </button>
-
-          <button type="button" onClick={limparFiltros}>
-            Limpar filtros
+          <button type="submit" className={styles.btn}>
+            <FaSearch />
+            <span>Buscar</span>
           </button>
         </form>
 
@@ -422,12 +514,16 @@ export default function Vendas() {
           </div>
         )}
 
-        <Paginacao
-          totalPaginas={meta?.totalPages}
-          paginaAtual={pagina}
-          onMudarPagina={setPagina}
-          totalItems={meta?.totalItems}
-        />
+        {meta?.totalPages > 1 && (
+          <div className={styles.paginacao}>
+            <Paginacao
+              totalPaginas={meta?.totalPages}
+              paginaAtual={pagina}
+              onMudarPagina={setPagina}
+              totalItems={meta?.totalItems}
+            />
+          </div>
+        )}
       </div>
     </main>
   );

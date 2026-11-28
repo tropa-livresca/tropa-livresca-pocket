@@ -40,6 +40,7 @@
 .numero {
   font-family: none;
 }
+
 .topBar {
   display: flex;
   justify-content: space-between;
@@ -121,13 +122,10 @@
 }
 
 .linkLivro:hover {
-  background-color: #ffbb33;
-  border: none;
+  background-color: #67170c;
+  border: 1px solid #67170c;
   color: #fffdf7;
   transition: 0.3s;
-  border: 1px solid #67170c;
-  background-color: #67170c;
-  color: #fffdf7;
 }
 
 .formulario {
@@ -181,89 +179,105 @@
 }
 
 .arquivoBox {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  width: 100%;
   background: #fff8d7 !important;
   border: 1px solid #e2c77c !important;
   border-radius: 1rem !important;
-  font-size: 0.9rem;
-  height: 3rem;
-}
-
-.arquivoBox span {
-  color: var(--cor-texto-muted);
-  margin-left: 0.7rem;
-}
-
-.linkArquivo {
+  padding: 0.8rem !important;
   display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem;
-  color: #67170c;
-  border-radius: 0.5rem;
-  margin-right: 0.7rem;
-  text-decoration: none;
-}
-
-.linkArquivo:hover {
-  text-decoration: underline;
-}
-
-.acoesFormulario {
-  display: flex;
-  justify-content: flex-end;
   gap: 1rem;
-  border-top: 1px solid #e3d5ad;
-  padding-top: 1.5rem;
-  margin-top: 1rem;
+  align-items: center;
+  cursor: pointer;
+  margin: 0 auto;
+  transition: 0.3s ease;
 }
 
-.botaoLimpar,
-.botaoSalvar {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 1.2rem;
-  border-radius: 0.7rem;
-  font-size: 0.9rem;
-  cursor: pointer;
-  border: none;
+.arquivoBox:hover {
+  background: #fff8d792 !important;
   transition: 0.3s;
 }
 
-.botaoLimpar {
+.arquivoInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.arquivoIcone {
+  font-size: 2rem;
+  color: #67170c;
+  flex-shrink: 0;
+}
+
+.arquivoTexto {
+  display: flex;
+  flex-direction: column;
+  font-family: "Jacques Francois", serif;
+  color: #67170c;
+  font-size: 1rem;
+}
+
+
+.arquivoAcoes {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.linkArquivo,
+.removerAnexo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.6rem;
+  padding: 0.65rem 1rem;
+  box-sizing: border-box;
+  border-radius: 0.7rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: 0.3s;
+  margin: 0;
+}
+
+.manuscritospan {
+  color: #67170c;
+  font-size: 1rem;
+  font-family: "Jacques Francois", serif;
+}
+
+.ih {
+  margin-bottom: 0.3rem;
+}
+.linkArquivo {
+  background: #67170c;
+  border: 1px solid #67170c;
+  color: #fffdf7;
+}
+
+.linkArquivo:hover {
+  background: #ffbb33;
+  border-color: #ffbb33;
+  color: #fffdf7;
+}
+
+.removerAnexo {
   color: #67170c;
   background-color: #fffdf7;
   border: 1px solid #67170c;
 }
 
-.botaoLimpar:hover {
-  background-color: #ffbb33;
-  border: 1px solid #ffbb33;
+.removerAnexo:hover {
   color: #fffdf7;
-  transition: 0.3s;
-}
-
-.botaoSalvar {
-  color: #fffdf7;
-  background-color: #67170c;
-  border: 1px solid #67170c;
-}
-
-.botaoSalvar:hover {
   background-color: #ffbb33;
-  border: 1px solid #ffbb33;
-  transition: 0.3s;
-}
-
-.feedbackErro {
-  text-align: center;
-  padding: 3rem;
-  color: #67170c;
-  font-size: 1rem;
-  border-radius: 8px;
+  border-color: #ffbb33;
 }
 
 .carregar {
@@ -349,6 +363,7 @@
   opacity: 0.6;
   pointer-events: none;
 }
+
 .formularioBloqueado .labelManuscrito {
   opacity: 1;
   color: #67170c;
@@ -378,6 +393,79 @@
   opacity: 0.7;
 }
 
+.acoesFormulario {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  border-top: 1px solid #e3d5ad;
+  padding-top: 1.5rem;
+  margin-top: 1rem;
+}
+
+.botaoLimpar,
+.botaoSalvar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 0.7rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border: none;
+  transition: 0.3s;
+}
+
+.botaoLimpar {
+  color: #67170c;
+  background-color: #fffdf7;
+  border: 1px solid #67170c;
+}
+
+.botaoLimpar:hover {
+  background-color: #ffbb33;
+  border: 1px solid #ffbb33;
+  color: #fffdf7;
+  transition: 0.3s;
+}
+
+.botaoSalvar {
+  color: #fffdf7;
+  background-color: #67170c;
+  border: 1px solid #67170c;
+}
+
+.botaoSalvar:hover {
+  background-color: #ffbb33;
+  border: 1px solid #ffbb33;
+  transition: 0.3s;
+}
+
+.feedbackErro {
+  text-align: center;
+  padding: 3rem;
+  color: #67170c;
+  font-size: 1rem;
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .arquivoBox {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .arquivoAcoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .linkArquivo,
+  .removerAnexo {
+    width: 100%;
+  }
+}
+
 @media (max-width: 480px) {
   .carregar {
     padding: 1rem;
@@ -394,5 +482,28 @@
 
   .carregar .clique {
     font-size: 0.9rem;
+  }
+
+  .arquivoAcoes {
+    grid-template-columns: 1fr;
+  }
+
+  .arquivoInfo {
+    gap: 0.7rem;
+  }
+
+  .arquivoIcone {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+
+  .acoesFormulario {
+    flex-direction: column;
+  }
+
+  .botaoLimpar,
+  .botaoSalvar {
+    justify-content: center;
+    width: 100%;
   }
 }
