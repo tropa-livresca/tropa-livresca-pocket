@@ -353,7 +353,14 @@ export const useRevisao = () => {
         setCarregando(false);
       }
     },
-    [nome, apontamento, manuscrito, validarCamposTexto, alterarEstadoLivro],
+    [
+      nome,
+      apontamento,
+      manuscrito,
+      validarCamposTexto,
+      alterarEstadoLivro,
+      navigate,
+    ],
   );
 
   const atualizarRevisao = useCallback(
@@ -438,6 +445,7 @@ export const useRevisao = () => {
       removerArquivo,
       validarCamposTexto,
       alterarEstadoLivro,
+      navigate,
     ],
   );
 
