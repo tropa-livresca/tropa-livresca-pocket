@@ -3,7 +3,11 @@ import { checkAuth } from "../../common/middlewares/auth.middleware.js";
 import { LojaController } from "./loja.controller.js";
 
 const router = express.Router();
-
+router.patch(
+  "/venda/:id/forma-pagamento",
+  checkAuth,
+  LojaController.atualizarFormaPagamento,
+);
 router.get("/", LojaController.buscarLivros);
 
 router.get("/frete", checkAuth, LojaController.calcularFretePrazo);
@@ -13,6 +17,7 @@ router.get(
   LojaController.buscarHistoricoVendasUsuario,
 );
 router.get("/numero-vendas/:id", LojaController.buscarNumeroVendasLivro);
+
 router.get("/venda/:id", checkAuth, LojaController.consultarVenda);
 router.get(
   "/bibliotecapessoal",
@@ -25,6 +30,8 @@ router.get(
   checkAuth,
   LojaController.baixarLivroDigital,
 );
+
+router.patch("/venda/:id/cancelada", checkAuth, LojaController.cancelarPedido);
 
 router.get("/:id", LojaController.buscarLivroById);
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Link, useParams } from "react-router-dom";
+import { useNavigate, Link, useParams, useLocation } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
 import styles from "./Pagamento.module.css";
 import DescricaoTela from "../../../../components/DescricaoTela/DescricaoTela";
@@ -14,18 +14,44 @@ const formatarPreco = (valor) =>
     .replace(".", ",")}`;
 
 export default function Pagamento() {
-  const { frete } = useParams();
+  const { frete, mod } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+
   const { itens, valorSubtotal, limparCarrinho } = useCarrinho();
   const { enderecos = [], BuscarEnderecos } = useEndereco();
-  const { criarPedido, pagarPedido, carregando, erro } = useCompra();
+  const { criarPedido, atualizarFormaPagamento, carregando, erro } =
+    useCompra();
 
+  const pedidoInicial = location.state?.pedido || null;
+
+  const [pedido, setPedido] = useState(pedidoInicial);
   const [enderecoEscolhido, setEnderecoId] = useState(null);
-  const [pedido] = useState(null);
-  const [formaPagamento, setFormaPagamento] = useState("");
 
-  const temFisico = itens.some((item) => item.tipo === "Físico");
-  const precoTotal = Number(valorSubtotal) + Number(frete);
+  const [formaPagamento, setFormaPagamento] = useState(
+    location.state?.formaPagamento || pedidoInicial?.forma_pagamento || "",
+  );
+
+  const modalidadeEntrega = pedido?.modalidade_entrega || mod || "";
+
+  const valorFrete = Number(
+    Number(location.state?.frete ?? pedido?.frete ?? frete ?? 0).toFixed(2),
+  );
+
+  const itensDoPedido = pedido?.itensVenda || [];
+
+  const temFisico =
+    itensDoPedido.length > 0
+      ? itensDoPedido.some((item) => item.fisico)
+      : itens.some((item) => item.tipo === "Físico");
+
+  const subtotal = pedido
+    ? Number(pedido.total || 0) - valorFrete
+    : Number(valorSubtotal || 0);
+
+  const precoTotal = pedido
+    ? Number(pedido.total || 0)
+    : subtotal + (temFisico ? valorFrete : 0);
 
   useEffect(() => {
     if (temFisico) BuscarEnderecos();
@@ -35,33 +61,60 @@ export default function Pagamento() {
   const enderecoId = enderecoEscolhido ?? enderecoPadrao?.id ?? null;
 
   const handleConfirmar = async () => {
-    if (!formaPagamento) return;
-    if (temFisico && !enderecoId) return;
+    if (!formaPagamento || carregando) return;
+    if (temFisico && !enderecoId && !pedido) return;
 
-    const vendaCriada = await criarPedido(
-      itens,
-      temFisico ? enderecoId : null,
-      temFisico,
+    let vendaCriada = pedido;
+
+    if (!vendaCriada?.id) {
+      vendaCriada = await criarPedido(
+        itens,
+        temFisico ? enderecoId : null,
+        modalidadeEntrega,
+      );
+
+      if (!vendaCriada?.id) return;
+
+      setPedido(vendaCriada);
+      limparCarrinho();
+    }
+
+    const sucesso = await atualizarFormaPagamento(
+      vendaCriada.id,
+      formaPagamento,
     );
 
-    if (!vendaCriada?.id) return;
+    if (!sucesso) return;
+
+    const pedidoAtualizado = {
+      ...vendaCriada,
+      modalidade_entrega: modalidadeEntrega,
+      forma_pagamento: formaPagamento,
+    };
+
+    setPedido(pedidoAtualizado);
 
     navigate(`/pagamento/${formaPagamento}`, {
       state: {
-        pedido: vendaCriada,
+        pedido: pedidoAtualizado,
         formaPagamento,
-        frete: Number(frete || 0),
+        frete: valorFrete,
       },
     });
   };
-  const handlePagar = async () => {
-    if (!pedido?.id) return;
-    const pago = await pagarPedido(pedido.id);
-    if (pago) {
-      limparCarrinho();
-      navigate(`/pedido/${pedido.id}`, { replace: true });
-    }
-  };
+
+  const produtos =
+    itensDoPedido.length > 0
+      ? itensDoPedido.map((item) => ({
+          id: item.id,
+          tipo: item.fisico ? "Físico" : "Digital",
+          titulo: item.livros?.titulo || "Livro",
+          autor: item.livros?.autor || "",
+          capa: item.livros?.capa || null,
+          preco: Number(item.preco_unitario || 0),
+          quantidade: Number(item.qtd || 0),
+        }))
+      : itens;
 
   if (itens.length === 0 && !pedido) {
     return (
@@ -101,45 +154,63 @@ export default function Pagamento() {
             <span>Total</span>
           </div>
 
-          {itens.map((item) => (
-            <div className={styles.itemProduto} key={`${item.id}-${item.tipo}`}>
-              <div className={styles.produto}>
-                <div className={styles.capa}>
-                  {item.capa ? (
-                    <img src={item.capa} alt={`Capa de ${item.titulo}`} />
-                  ) : (
-                    <span>Livro</span>
+          {produtos.map((item, index) => {
+            const primeiroFisico = produtos.findIndex(
+              (produto) => produto.tipo === "Físico",
+            );
+
+            return (
+              <div
+                className={styles.itemProduto}
+                key={`${item.id}-${item.tipo}`}
+              >
+                <div className={styles.produto}>
+                  <div className={styles.capa}>
+                    {item.capa ? (
+                      <img src={item.capa} alt={`Capa de ${item.titulo}`} />
+                    ) : (
+                      <span>Livro</span>
+                    )}
+                  </div>
+
+                  <div className={styles.infoProduto}>
+                    <strong>{item.titulo}</strong>
+                    <span>
+                      {item.autor ||
+                        (item.tipo === "Físico" ? "Livro físico" : "E-book")}
+                    </span>
+                  </div>
+                </div>
+
+                <span className={styles.numero}>
+                  {formatarPreco(item.preco)}
+                </span>
+
+                <span className={styles.numero}>
+                  {item.tipo !== "Físico"
+                    ? "Grátis"
+                    : index === primeiroFisico
+                      ? valorFrete > 0
+                        ? formatarPreco(valorFrete)
+                        : "Grátis"
+                      : "—"}
+                </span>
+
+                <span className={styles.quantidade}>{item.quantidade}</span>
+
+                <span className={styles.numero}>
+                  {formatarPreco(
+                    Number(item.preco || 0) * Number(item.quantidade || 0),
                   )}
-                </div>
-                <div className={styles.infoProduto}>
-                  <strong>{item.titulo}</strong>
-                  <span>
-                    {item.autor ||
-                      (item.tipo === "Físico" ? "Livro físico" : "E-book")}
-                  </span>
-                </div>
+                </span>
               </div>
-              <span className={styles.numero}>{formatarPreco(item.preco)}</span>
-              <span className={styles.numero}>
-                {temFisico
-                  ? Number(frete) > 0
-                    ? formatarPreco(frete)
-                    : "Grátis"
-                  : "Grátis"}
-              </span>
-              <span className={styles.quantidade}>{item.quantidade}</span>
-              <span className={styles.numero}>
-                {formatarPreco(
-                  Number(item.preco || 0) * Number(item.quantidade || 0),
-                )}
-              </span>
-            </div>
-          ))}
+            );
+          })}
         </section>
 
         <div className={styles.checkout}>
           <div className={styles.colunaEsquerda}>
-            {itens.some((item) => item.tipo !== "Físico") && (
+            {produtos.some((item) => item.tipo !== "Físico") && (
               <section className={styles.card}>
                 <div className={styles.tituloCard1}>
                   <div>
@@ -223,11 +294,16 @@ export default function Pagamento() {
                 <div className={styles.tituloCard}>
                   <div>
                     <strong>Forma de envio</strong>
-                    <span>O frete será calculado ao confirmar o pedido.</span>
+                    <span>Modalidade de entrega selecionada.</span>
                   </div>
                 </div>
+
                 <p className={styles.aviso}>
-                  As opções e o valor do frete são definidos pelo pedido.
+                  {modalidadeEntrega === "pac"
+                    ? "Correios — PAC"
+                    : modalidadeEntrega === "sedex"
+                      ? "Correios — SEDEX"
+                      : "Modalidade de entrega não identificada."}
                 </p>
               </section>
             )}
@@ -272,7 +348,7 @@ export default function Pagamento() {
                       value={forma.value}
                       checked={formaPagamento === forma.value}
                       onChange={(e) => setFormaPagamento(e.target.value)}
-                      disabled={!!pedido || carregando}
+                      disabled={carregando}
                     />
 
                     <div>
@@ -292,25 +368,19 @@ export default function Pagamento() {
                 <div>
                   <span>Subtotal</span>
                   <strong className={styles.numero}>
-                    {formatarPreco(
-                      pedido
-                        ? pedido.total - (pedido.frete || 0)
-                        : valorSubtotal,
-                    )}
+                    {formatarPreco(subtotal)}
                   </strong>
                 </div>
+
                 <div>
                   <span>Frete</span>
                   <strong className={styles.numero}>
-                    <span className={styles.numero}>
-                      {temFisico
-                        ? Number(frete) > 0
-                          ? formatarPreco(frete)
-                          : "Grátis"
-                        : "Grátis"}
-                    </span>
+                    {!temFisico || valorFrete <= 0
+                      ? "Grátis"
+                      : formatarPreco(valorFrete)}
                   </strong>
                 </div>
+
                 <div className={styles.total}>
                   <span>Total</span>
                   <strong className={styles.numero}>
@@ -318,18 +388,16 @@ export default function Pagamento() {
                   </strong>
                 </div>
               </div>
-
               <BotaoComprar
                 pedido={pedido}
                 handleConfirmar={handleConfirmar}
-                handlePagar={handlePagar}
                 carregando={carregando}
                 temFisico={temFisico}
                 enderecoId={enderecoId}
                 formaPagamento={formaPagamento}
+                sempreConfirmar
                 className={styles.botaoFinalizar}
               />
-
               <span className={styles.seguro}>
                 Compra demonstrativa: nenhuma cobrança real é feita.
               </span>

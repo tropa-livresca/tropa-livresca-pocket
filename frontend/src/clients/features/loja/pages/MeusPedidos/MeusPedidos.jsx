@@ -27,6 +27,7 @@ const FILTROS_PAGAMENTO = [
   { valor: "", rotulo: "Todos os pagamentos" },
   { valor: "Pago", rotulo: "Pago" },
   { valor: "Pendente", rotulo: "Pendente" },
+  { valor: "Cancelado", rotulo: "Cancelado" },
 ];
 
 const FILTROS_ENTREGA = [
@@ -34,6 +35,8 @@ const FILTROS_ENTREGA = [
   { valor: "Pendente", rotulo: "Aguardando envio" },
   { valor: "A caminho", rotulo: "Em trânsito" },
   { valor: "Entregue", rotulo: "Entregue" },
+  { valor: "Cancelado", rotulo: "Cancelada" },
+  { valor: "Não se aplica", rotulo: "Sem entrega física" },
 ];
 
 const PERIODOS = [
@@ -108,6 +111,7 @@ export default function MeusPedidos() {
   const [pagina, setPagina] = useState(1);
   const [meta, setMeta] = useState({});
   const [dropdownAberto, setDropdownAberto] = useState(null);
+  const [buscaAplicada, setBuscaAplicada] = useState("");
 
   const obterPeriodo = useCallback(() => {
     if (!periodo) return { dataInicio: "", dataFim: "" };
@@ -115,9 +119,9 @@ export default function MeusPedidos() {
     const hoje = new Date();
     const inicio = new Date(hoje);
 
-    if (periodo === "7") inicio.setDate(hoje.getDate() - 7);
-    if (periodo === "30") inicio.setDate(hoje.getDate() - 30);
-    if (periodo === "90") inicio.setDate(hoje.getDate() - 90);
+    if (periodo === "7") inicio.setDate(hoje.getDate() - 6);
+    if (periodo === "30") inicio.setDate(hoje.getDate() - 29);
+    if (periodo === "90") inicio.setDate(hoje.getDate() - 89);
     if (periodo === "ano") {
       inicio.setMonth(0, 1);
     }
@@ -142,7 +146,7 @@ export default function MeusPedidos() {
       const resultado = await buscarPedidos(
         paginaAtual,
         LIMITE,
-        busca.trim(),
+        buscaAplicada,
         statusPagamento,
         statusEntrega,
         dataInicio,
@@ -152,15 +156,35 @@ export default function MeusPedidos() {
 
       setMeta(resultado?.meta || {});
     },
-    [buscarPedidos, busca, statusPagamento, statusEntrega, obterPeriodo, ordem],
+    [
+      buscarPedidos,
+      buscaAplicada,
+      statusPagamento,
+      statusEntrega,
+      obterPeriodo,
+      ordem,
+    ],
   );
 
+  const handleBuscar = (e) => {
+    e.preventDefault();
+
+    const termo = busca.trim();
+
+    if (termo === buscaAplicada) {
+      carregarPedidos(1);
+    } else {
+      setBuscaAplicada(termo);
+      setPagina(1);
+    }
+  };
   useEffect(() => {
     carregarPedidos(pagina);
   }, [carregarPedidos, pagina]);
 
   const limparFiltros = () => {
     setBusca("");
+    setBuscaAplicada("");
     setStatusPagamento("");
     setStatusEntrega("");
     setPeriodo("");
@@ -177,6 +201,7 @@ export default function MeusPedidos() {
 
   const possuiFiltros = Boolean(
     busca.trim() ||
+    buscaAplicada ||
     statusPagamento ||
     statusEntrega ||
     periodo ||
@@ -206,17 +231,13 @@ export default function MeusPedidos() {
 
       <div className={base.container}>
         <section className={styles.filtros}>
-          <div className={styles.busca}>
+          <form className={styles.busca} onSubmit={handleBuscar}>
             <FaSearch />
-
             <input
               type="search"
               placeholder="ID do pedido..."
               value={busca}
-              onChange={(e) => {
-                setBusca(e.target.value);
-                setPagina(1);
-              }}
+              onChange={(e) => setBusca(e.target.value)}
               aria-label="ID do pedido"
             />
 
@@ -269,7 +290,7 @@ export default function MeusPedidos() {
             <button type="submit" className={styles.btnbuscar}>
               Buscar
             </button>
-          </div>
+          </form>
 
           <div className={styles.controles}></div>
         </section>
@@ -281,7 +302,7 @@ export default function MeusPedidos() {
         ) : pedidos.length === 0 ? (
           <section className={base.vazio}>
             <p>
-              {busca || statusPagamento || statusEntrega || periodo
+              {possuiFiltros
                 ? "Nenhum pedido encontrado com os filtros selecionados."
                 : "Você ainda não fez nenhum pedido."}
             </p>
@@ -294,8 +315,12 @@ export default function MeusPedidos() {
           <>
             <ul className={styles.lista}>
               {pedidos.map((pedido) => {
-                const pago = pedido.status_pagamento === "Pago";
+                const statusPagamento = String(
+                  pedido.status_pagamento || "",
+                ).toLowerCase();
 
+                const pago = statusPagamento === "pago";
+                const cancelado = statusPagamento === "cancelado";
                 return (
                   <li key={pedido.id}>
                     <Link to={`/pedido/${pedido.id}`} className={styles.pedido}>
@@ -305,25 +330,35 @@ export default function MeusPedidos() {
                           <span className={styles.numero}>#{pedido.id}</span>
                         </strong>
 
-                        <small className={styles.numero2}>{formatarData(pedido.data)}</small>
+                        <small className={styles.numero2}>
+                          {formatarData(pedido.data)}
+                        </small>
 
                         <span className={styles.livros}>
                           {resumoItens(pedido.itens_venda)}
                         </span>
                       </div>
-
                       <div className={styles.status}>
                         <span
                           className={`${styles.etiqueta} ${
-                            pago ? styles.pago : styles.pendente
+                            pago
+                              ? styles.pago
+                              : cancelado
+                                ? styles.cancelado
+                                : styles.pendente
                           }`}
                         >
-                          {pago ? "Pago" : "Aguardando pagamento"}
+                          {pago
+                            ? "Pago"
+                            : cancelado
+                              ? "Cancelado"
+                              : "Aguardando pagamento"}
                         </span>
 
-                        {pedido.status_entrega !== "Não se aplica" && (
-                          <small>Entrega: {pedido.status_entrega}</small>
-                        )}
+                        {pedido.status_entrega &&
+                          pedido.status_entrega !== "Não se aplica" && (
+                            <small>Entrega: {pedido.status_entrega}</small>
+                          )}
                       </div>
 
                       <strong className={styles.total}>
@@ -337,15 +372,15 @@ export default function MeusPedidos() {
               })}
             </ul>
             {meta?.totalPages > 1 && (
-  <div className={styles.Paginacaobb}>
-    <Paginacao
-      totalPaginas={meta?.totalPages}
-      paginaAtual={pagina}
-      onMudarPagina={setPagina}
-      totalItems={meta?.totalItems}
-    />
-  </div>
-)}
+              <div className={styles.Paginacaobb}>
+                <Paginacao
+                  totalPaginas={meta?.totalPages}
+                  paginaAtual={pagina}
+                  onMudarPagina={setPagina}
+                  totalItems={meta?.totalItems}
+                />
+              </div>
+            )}
           </>
         )}
       </div>

@@ -35,18 +35,15 @@ export default function Vendas() {
   const [mensagem, setMensagem] = useState(null);
 
   const [busca, setBusca] = useState("");
-  const [statusPagamento, setStatusPagamento] = useState("");
-  const [statusEntrega, setStatusEntrega] = useState("");
-  const [periodo, setPeriodo] = useState("");
-  const [ordem, setOrdem] = useState("recentes");
+  const [buscaAplicada, setBuscaAplicada] = useState("");
 
-  useEffect(() => {
+  const obterPeriodo = (periodo) => {
     const hoje = new Date();
     const inicio = new Date(hoje);
 
-    if (periodo === "7") inicio.setDate(hoje.getDate() - 7);
-    if (periodo === "30") inicio.setDate(hoje.getDate() - 30);
-    if (periodo === "90") inicio.setDate(hoje.getDate() - 90);
+    if (periodo === "7") inicio.setDate(hoje.getDate() - 6);
+    if (periodo === "30") inicio.setDate(hoje.getDate() - 29);
+    if (periodo === "90") inicio.setDate(hoje.getDate() - 89);
 
     if (periodo === "ano") {
       inicio.setMonth(0, 1);
@@ -57,31 +54,53 @@ export default function Vendas() {
       const ano = data.getFullYear();
       const mes = String(data.getMonth() + 1).padStart(2, "0");
       const dia = String(data.getDate()).padStart(2, "0");
+
       return `${ano}-${mes}-${dia}`;
     };
+
+    return {
+      dataInicio: periodo ? converterData(inicio) : "",
+      dataFim: periodo ? converterData(hoje) : "",
+    };
+  };
+
+  const [statusPagamento, setStatusPagamento] = useState("");
+  const [statusEntrega, setStatusEntrega] = useState("");
+  const [periodo, setPeriodo] = useState("");
+  const [ordem, setOrdem] = useState("recentes");
+
+  useEffect(() => {
+    const { dataInicio, dataFim } = obterPeriodo(periodo);
 
     buscarVendas(
       pagina,
       POR_PAGINA,
-      busca.trim(),
+      buscaAplicada,
       statusPagamento,
       statusEntrega,
-      periodo ? converterData(inicio) : "",
-      periodo ? converterData(hoje) : "",
+      dataInicio,
+      dataFim,
       ordem,
     );
   }, [
     pagina,
     buscarVendas,
-    busca,
+    buscaAplicada,
     statusPagamento,
     statusEntrega,
     periodo,
     ordem,
   ]);
+  const handleBuscar = (e) => {
+    e.preventDefault();
+
+    setBuscaAplicada(busca.trim());
+    setPagina(1);
+  };
 
   const limparFiltros = () => {
     setBusca("");
+    setBuscaAplicada("");
     setStatusPagamento("");
     setStatusEntrega("");
     setPeriodo("");
@@ -103,14 +122,16 @@ export default function Vendas() {
 
     setEmAndamento(null);
 
+    const { dataInicio, dataFim } = obterPeriodo(periodo);
+
     await buscarVendas(
       pagina,
       POR_PAGINA,
-      busca.trim(),
+      buscaAplicada,
       statusPagamento,
       statusEntrega,
-      "",
-      "",
+      dataInicio,
+      dataFim,
       ordem,
     );
   };
@@ -207,15 +228,12 @@ export default function Vendas() {
           </p>
         )}
 
-        <div>
+        <form className={styles.filtros} onSubmit={handleBuscar}>
           <input
             type="text"
             placeholder="Pesquisar pelo ID do pedido..."
             value={busca}
-            onChange={(e) => {
-              setBusca(e.target.value);
-              setPagina(1);
-            }}
+            onChange={(e) => setBusca(e.target.value)}
           />
 
           <select
@@ -228,6 +246,7 @@ export default function Vendas() {
             <option value="">Todos os pagamentos</option>
             <option value="Pago">Pago</option>
             <option value="Pendente">Pendente</option>
+            <option value="Cancelado">Cancelado</option>
           </select>
 
           <select
@@ -240,6 +259,9 @@ export default function Vendas() {
             <option value="">Todas as entregas</option>
             <option value="Pendente">Pendente</option>
             <option value="A caminho">A caminho</option>
+            <option value="Entregue">Entregue</option>
+            <option value="Cancelado">Cancelado</option>
+            <option value="Não se aplica">Não se aplica</option>
           </select>
 
           <select
@@ -269,10 +291,14 @@ export default function Vendas() {
             <option value="menor_valor">Menor valor</option>
           </select>
 
+          <button type="submit" className={styles.btnBuscar}>
+            Buscar
+          </button>
+
           <button type="button" onClick={limparFiltros}>
             Limpar filtros
           </button>
-        </div>
+        </form>
 
         {carregando && vendas.length === 0 ? (
           <Carregando mensagem="Carregando vendas..." />
@@ -280,7 +306,11 @@ export default function Vendas() {
           <p className={styles.mensagemErro}>{erro}</p>
         ) : vendas.length === 0 ? (
           <p className={styles.vazio}>
-            {busca || statusPagamento || statusEntrega || periodo
+            {busca.trim() ||
+            statusPagamento ||
+            statusEntrega ||
+            periodo ||
+            ordem !== "recentes"
               ? "Nenhuma venda encontrada com os filtros selecionados."
               : "Nenhuma venda registrada ainda."}
           </p>
@@ -345,24 +375,25 @@ export default function Vendas() {
                           className={`${styles.etiqueta} ${
                             venda.status_pagamento === "Pago"
                               ? styles.ok
-                              : styles.pendente
+                              : venda.status_pagamento === "Cancelado"
+                                ? styles.cancelado
+                                : styles.pendente
                           }`}
                         >
-                          {venda.status_pagamento === "Pago"
-                            ? "Pago"
-                            : "Pendente"}
+                          {venda.status_pagamento || "Pendente"}
                         </span>
                       </td>
-
                       <td>
                         <span
                           className={`${styles.etiqueta} ${
                             venda.status_entrega === "Pendente"
                               ? styles.entregaPendente
-                              : ""
+                              : venda.status_entrega === "Cancelado"
+                                ? styles.cancelado
+                                : ""
                           }`}
                         >
-                          {venda.status_entrega}
+                          {venda.status_entrega || "Não se aplica"}
                         </span>
                       </td>
 

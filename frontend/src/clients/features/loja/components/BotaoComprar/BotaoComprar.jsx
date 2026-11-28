@@ -9,22 +9,25 @@ export default function BotaoComprar({
   enderecoId,
   formaPagamento,
   className,
+  sempreConfirmar = false,
 }) {
   const pedidoCriado = Boolean(pedido?.id);
 
   const desabilitado =
     carregando ||
+    (sempreConfirmar && !formaPagamento) ||
     (!pedidoCriado && ((temFisico && !enderecoId) || !formaPagamento));
 
-  const handleClick = pedidoCriado ? handlePagar : handleConfirmar;
+  const handleClick =
+    pedidoCriado && !sempreConfirmar ? handlePagar : handleConfirmar;
 
   const textoBotao = carregando
-    ? pedidoCriado
-      ? "Processando..."
-      : "Criando pedido..."
-    : pedidoCriado
+    ? "Processando..."
+    : pedidoCriado && !sempreConfirmar
       ? "Pagar (simulado)"
-      : "Finalizar compra";
+      : pedidoCriado
+        ? "Continuar com o pagamento"
+        : "Finalizar compra";
 
   return (
     <button
@@ -43,7 +46,6 @@ BotaoComprar.propTypes = {
     id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   }),
   handleConfirmar: PropTypes.func.isRequired,
-  handlePagar: PropTypes.func.isRequired,
   carregando: PropTypes.bool,
   temFisico: PropTypes.bool,
   enderecoId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
