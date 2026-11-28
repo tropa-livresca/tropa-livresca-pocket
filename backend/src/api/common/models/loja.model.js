@@ -1281,9 +1281,9 @@ export class LojaModel {
           pass: process.env.SMTP_PASS,
         },
         family: 4,
-        connectionTimeout: 5000,
-        greetingTimeout: 5000,
-        socketTimeout: 10000,
+        connectionTimeout: 30000,
+        greetingTimeout: 30000,
+        socketTimeout: 60000,
       });
 
       const resultado = await transporte.sendMail({

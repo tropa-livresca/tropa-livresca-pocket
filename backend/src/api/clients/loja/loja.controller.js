@@ -179,9 +179,9 @@ export class LojaController {
       const usuarioId = req.user?.id;
       const usuarioEmail = req.user?.email;
 
-      const vendaId = Number(req.params.vendaId);
+      const vendaId = String(req.params.vendaId ?? "").trim();
 
-      if (!Number.isSafeInteger(vendaId) || vendaId <= 0) {
+      if (!vendaId) {
         return res.status(400).json({
           mensagem: "Identificador de pedido inválido.",
         });

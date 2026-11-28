@@ -320,7 +320,7 @@ export default function BibliotecaPessoal() {
                       <button
                         type="button"
                         className={styles.botaoReenviar}
-                        onClick={() => handleReenviar(livro.id)}
+                        onClick={() => handleReenviar(livro.compraId)}
                         disabled={reenviando}
                       >
                         {reenviando ? "Reenviando..." : "Reenviar e-mail"}
@@ -329,7 +329,7 @@ export default function BibliotecaPessoal() {
                       <button
                         type="button"
                         className={styles.btndvd}
-                        onClick={() => baixarLivroDigital(livro.compraId)}
+                        onClick={() => baixarLivroDigital(livro.id)}
                         disabled={carregando}
                       >
                         {carregando ? "Baixando..." : "Baixar livro"}
