@@ -2,7 +2,6 @@ import { LojaModel } from "../../common/models/loja.model.js";
 import { EnderecoModel } from "../../common/models/endereco.model.js";
 import { error, errorUsuarioId } from "../../common/utils/error.js";
 
-const METODO_PAGAMENTO_SIMULADO = 1;
 const MAX_QTD_POR_ITEM = 99;
 
 const arredondar = (valor) => Math.round(valor * 100) / 100;
@@ -56,6 +55,24 @@ export class LojaService {
     }
 
     return LojaModel.baixarLivroDigital(livroId, usuarioId);
+  }
+
+  static async verificarPedidoLivroDigital(usuarioId, livroId) {
+    if (!usuarioId) errorUsuarioId();
+
+    if (!livroId || !String(livroId).trim()) {
+      error(400, "Identificador do livro inválido.");
+    }
+
+    const statusPagamento = await LojaModel.verificarPedidoLivroDigital(
+      usuarioId,
+      String(livroId).trim(),
+    );
+
+    return {
+      possuiPedido: Boolean(statusPagamento),
+      statusPagamento,
+    };
   }
 
   static async buscarLivros({
@@ -123,11 +140,50 @@ export class LojaService {
     return venda;
   }
 
-  static async realizarVenda(usuarioId, { itens, enderecoId }) {
+  static async atualizarFormaPagamento(vendaId, usuarioId, formaPagamento) {
     if (!usuarioId) errorUsuarioId();
 
-    if (!Array.isArray(itens) || itens.length === 0)
+    if (!vendaId) {
+      error(400, "Id da venda não informado.");
+    }
+
+    const formasPermitidas = ["cartao", "pix", "boleto"];
+
+    if (!formasPermitidas.includes(formaPagamento)) {
+      error(400, "Forma de pagamento inválida.");
+    }
+
+    const venda = await LojaService.consultarVenda(vendaId, usuarioId);
+
+    if (String(venda.status_pagamento || "").toLowerCase() !== "pendente") {
+      error(
+        409,
+        "A forma de pagamento só pode ser alterada em pedidos pendentes.",
+      );
+    }
+
+    return LojaModel.atualizarFormaPagamento(
+      vendaId,
+      usuarioId,
+      formaPagamento,
+    );
+  }
+
+  static async realizarVenda(
+    usuarioId,
+    { itens, enderecoId, modalidadeEntrega },
+  ) {
+    if (!usuarioId) errorUsuarioId();
+
+    const modalidade = modalidadeEntrega?.toLowerCase();
+
+    if (!["pac", "sedex", "digital"].includes(modalidade)) {
+      error(400, "Modalidade de entrega inválida.");
+    }
+
+    if (!Array.isArray(itens) || itens.length === 0) {
       error(400, "Não há como realizar compra sem itens da venda.");
+    }
 
     const itensNormalizados = itens.map((item) => {
       const livroId = String(item.livroId ?? "").trim();
@@ -146,20 +202,27 @@ export class LojaService {
     });
 
     const livroIds = [...new Set(itensNormalizados.map((i) => i.livroId))];
+
     const livros = await LojaModel.buscarLivrosParaVenda(livroIds);
+
     const livrosPorId = new Map(
       livros.map((livro) => [String(livro.id), livro]),
     );
 
     const itensVenda = itensNormalizados.map(({ livroId, fisico, qtd }) => {
       const livro = livrosPorId.get(String(livroId));
-      if (!livro) error(400, "Um dos livros do carrinho não está disponível.");
+
+      if (!livro) {
+        error(400, "Um dos livros do carrinho não está disponível.");
+      }
 
       const precoUnitario = Number(
         fisico ? livro.preco_fisico : livro.preco_digital,
       );
-      if (!(precoUnitario > 0))
+
+      if (!(precoUnitario > 0)) {
         error(400, `"${livro.titulo}" não está à venda neste formato.`);
+      }
 
       return {
         fk_livros_itens_id: livroId,
@@ -170,12 +233,43 @@ export class LojaService {
       };
     });
 
+    // Identifica os livros digitais do pedido.
+    const livrosDigitais = itensVenda
+      .filter((item) => !item.fisico)
+      .map((item) => String(item.fk_livros_itens_id));
+
+    // Impede a inclusão duplicada do mesmo livro digital no carrinho.
+    if (new Set(livrosDigitais).size !== livrosDigitais.length) {
+      error(409, "O carrinho contém livros digitais duplicados.");
+    }
+
+    // Verifica pedidos pendentes e compras já pagas do usuário.
+    if (livrosDigitais.length > 0) {
+      await LojaModel.validarLivrosDigitaisDuplicados(
+        usuarioId,
+        livrosDigitais,
+      );
+    }
+
     const itensFisicos = itensVenda.filter((item) => item.fisico);
+    const possuiLivroFisico = itensFisicos.length > 0;
+
+    // Valida a modalidade conforme os formatos presentes no pedido.
+    if (possuiLivroFisico && modalidade === "digital") {
+      error(400, "Selecione PAC ou SEDEX para os livros físicos.");
+    }
+
+    if (!possuiLivroFisico && modalidade !== "digital") {
+      error(400, "Pedidos somente digitais não possuem frete.");
+    }
+
     let enderecoEntrega = null;
     let frete = 0;
 
-    if (itensFisicos.length > 0) {
-      if (!enderecoId) error(400, "Informe o endereço de entrega.");
+    if (possuiLivroFisico) {
+      if (!enderecoId) {
+        error(400, "Informe o endereço de entrega.");
+      }
 
       const endereco = await LojaService._buscarEnderecoDoUsuario(
         enderecoId,
@@ -195,27 +289,60 @@ export class LojaService {
 
       const opcoesFrete = await LojaModel.calcularFretePrazo(
         usuarioId,
-        itensFisicos.map((item) => ({ tipo: "Físico", quantidade: item.qtd })),
+        itensFisicos.map((item) => ({
+          tipo: "Físico",
+          quantidade: item.qtd,
+        })),
       );
-      frete = Math.min(...opcoesFrete.map((opcao) => opcao.preco));
+
+      const modalidadeSelecionada = modalidade === "pac" ? "PAC" : "SEDEX";
+
+      const freteSelecionado = opcoesFrete.find(
+        (opcao) => opcao.modalidade === modalidadeSelecionada,
+      );
+
+      if (!freteSelecionado) {
+        error(
+          400,
+          "Não foi possível calcular a modalidade de entrega selecionada.",
+        );
+      }
+
+      frete = Number(freteSelecionado.preco);
+
+      if (!Number.isFinite(frete) || frete < 0) {
+        error(400, "Valor de frete inválido.");
+      }
     }
 
     const totalItens = itensVenda.reduce((acc, item) => acc + item.subtotal, 0);
+
     const total = arredondar(totalItens + frete);
 
     const dadosVenda = {
       fk_user_profile_id: usuarioId,
-      metodo_pagamento: METODO_PAGAMENTO_SIMULADO,
       endereco_entrega: enderecoEntrega,
+      modalidade_entrega: modalidade,
       total,
       data: new Date().toISOString(),
       status_pagamento: "Pendente",
-      status_entrega: itensFisicos.length > 0 ? "Pendente" : "Não se aplica",
+      status_entrega: possuiLivroFisico ? "Pendente" : "Não se aplica",
     };
 
     const venda = await LojaModel.realizarVenda(dadosVenda, itensVenda);
 
-    return { id: venda.id, total, frete };
+    return {
+      id: venda.id,
+      total,
+      frete,
+      modalidade_entrega: modalidade,
+    };
+  }
+
+  static async cancelarPedido(vendaId, usuarioId) {
+    if (!usuarioId) errorUsuarioId();
+
+    return await LojaModel.cancelarPedido(vendaId);
   }
 
   static async reenviarEmailLivrosDigitais(vendaId, usuarioId, usuarioEmail) {

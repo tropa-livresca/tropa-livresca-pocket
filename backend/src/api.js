@@ -32,20 +32,18 @@ app.use(
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ limit: "10mb", extended: true }));
 app.use(cookieParser());
-app.use((req, res, next) => {
+app.use((req, _res, next) => {
   console.log(`[REQUISIÇÃO] ${req.method} ${req.originalUrl}`);
   next();
 });
-// Rotas da API
+
 app.use("/api/v1/clients", routerClients);
 app.use("/api/v1/admin", routerAdmin);
 app.use("/api/v1/auth", routerAuth);
 
-// Arquivos compilados do React
 if (fs.existsSync(frontendIndex)) {
   app.use(express.static(frontendPath));
 
-  // Fallback para as rotas do React Router.
   app.get("/{*path}", (req, res, next) => {
     if (req.path.startsWith("/api/")) {
       return next();

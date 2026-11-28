@@ -22,6 +22,7 @@ export default function ResumoCompra() {
 
   const {
     pedido,
+    cancelarPedido,
     buscarPedido,
     carregando,
     erro,
@@ -50,6 +51,23 @@ export default function ResumoCompra() {
     );
   }
 
+  const statusPagamento = String(pedido.status_pagamento || "").toLowerCase();
+
+  const pago = statusPagamento === "pago";
+  const pendente = statusPagamento === "pendente";
+  const cancelado = statusPagamento === "cancelado";
+
+  const formaPagamento = pedido.forma_pagamento || "";
+
+  const metodosPagamento = {
+    cartao: "Cartão de crédito ou débito",
+    pix: "Pix",
+    boleto: "Boleto bancário",
+  };
+
+  const nomeMetodoPagamento =
+    metodosPagamento[formaPagamento] || "Não informado";
+
   const itens = pedido.itensVenda || [];
 
   const totalItens = itens.reduce(
@@ -57,11 +75,25 @@ export default function ResumoCompra() {
     0,
   );
 
-  const frete = Number(pedido.total || 0) - totalItens;
+  const frete = Number(
+    Math.max(0, Number(pedido.total || 0) - totalItens).toFixed(2),
+  );
   const temDigital = itens.some((item) => !item.fisico);
-  const pago = pedido.status_pagamento === "Pago";
   const endereco = pedido.endereco_entrega;
 
+  const handleCancelarPedido = async () => {
+    const confirmar = window.confirm(
+      "Tem certeza de que deseja cancelar este pedido?",
+    );
+
+    if (!confirmar) return;
+
+    const sucesso = await cancelarPedido(id);
+
+    if (sucesso) {
+      await buscarPedido(id);
+    }
+  };
   return (
     <main className={styles.main}>
       <DescricaoTela
@@ -99,12 +131,20 @@ export default function ResumoCompra() {
 
                   {temDigital && (
                     <p>
-                      Seu e-book será enviado para o e-mail da sua conta. Caso o
-                      e-mail não tenha chegado, clique no botão abaixo:
+                      Seu e-book será enviado para o e-mail da sua conta ou
+                      baixar via biblioteca pessoal.
                     </p>
                   )}
 
                   <div className={styles.acoes}>
+                    <button
+                      className={styles.botaoPrimario}
+                      type="button"
+                      onClick={() => navigate("/")}
+                    >
+                      Voltar à página inicial
+                    </button>
+
                     {temDigital && (
                       <>
                         <button
@@ -115,19 +155,14 @@ export default function ResumoCompra() {
                           Reenviar Email
                         </button>
 
-                        Ou baixar o livro em:
-
-                        <Link to = "/bibliotecapessoal">Biblioteca Pessoal</Link>
+                        <Link
+                          to="/bibliotecapessoal"
+                          className={styles.botaoSecundario2}
+                        >
+                          Biblioteca Pessoal
+                        </Link>
                       </>
                     )}
-
-                    <button
-                      className={styles.botaoPrimario}
-                      type="button"
-                      onClick={() => navigate("/")}
-                    >
-                      Voltar à página inicial
-                    </button>
                   </div>
                 </div>
               </section>
@@ -177,13 +212,48 @@ export default function ResumoCompra() {
                   {formatarPreco(pedido.total)}
                 </strong>
               </div>
-
+              <div className={base.linha}>
+                <span>Forma de pagamento</span>
+                <strong>{nomeMetodoPagamento}</strong>
+              </div>
               <p
-                className={`${styles.status2} ${pago ? styles.pago : styles.pendente}`}
+                className={`${styles.status2} ${
+                  pago
+                    ? styles.pago
+                    : cancelado
+                      ? styles.cancelado
+                      : styles.pendente
+                }`}
               >
-                Pagamento: <strong>{pago ? "Pago" : "Pendente"}</strong>
+                Pagamento:{" "}
+                <strong>
+                  {pago ? "Pago" : cancelado ? "Cancelado" : "Pendente"}
+                </strong>
               </p>
 
+              {pendente && (
+                <>
+                  <Link
+                    to={`/checkout/${frete.toFixed(2)}/${pedido.modalidade_entrega}`}
+                    state={{
+                      pedido,
+                      formaPagamento,
+                      frete,
+                    }}
+                    className={styles.botaoPrimario}
+                  >
+                    Pagar
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={handleCancelarPedido}
+                    disabled={carregando}
+                  >
+                    {carregando ? "Cancelando..." : "Cancelar pedido"}
+                  </button>
+                </>
+              )}
               <Link to="/pedidos" className={base.voltar}>
                 <FiArrowLeft /> Ver meus pedidos
               </Link>

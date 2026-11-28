@@ -17,7 +17,7 @@
   border: 1px solid #67170c;
   border-radius: 0.7rem;
   background-color: #67170c;
-  color:#ede6b3;
+  color: #ede6b3;
   font-size: 1rem;
   cursor: pointer;
 }
@@ -25,7 +25,7 @@
 .btnEditarDescricao:hover {
   background-color: #ffbb33;
   color: #ede6b3;
-  border:1px solid #ffbb33;
+  border: 1px solid #ffbb33;
   transition: 0.3s;
 }
 

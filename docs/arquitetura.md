@@ -10,7 +10,6 @@ Este documento descreve a estrutura atual da aplicação Tropa Livresca, suas te
 - **E-mail:** Nodemailer.
 - **Empacotamento do backend:** esbuild, Node.js SEA e postject.
 - **Execução portátil:** executáveis para Windows, com inicialização coordenada por arquivo BAT.
-- **Testes de integração da API:** Jest, SWC e Supertest, conforme a configuração do projeto.
 
 ## Visão do Sistema
 

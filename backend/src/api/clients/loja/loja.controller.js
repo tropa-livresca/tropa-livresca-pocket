@@ -54,6 +54,29 @@ export class LojaController {
     }
   }
 
+  static async atualizarFormaPagamento(req, res, next) {
+    try {
+      const vendaId = String(req.params.id ?? "").trim();
+      const { formaPagamento } = req.body;
+
+      if (!vendaId) {
+        return res.status(400).json({
+          mensagem: "Identificador do pedido inválido.",
+        });
+      }
+
+      const venda = await LojaService.atualizarFormaPagamento(
+        vendaId,
+        req.user?.id,
+        formaPagamento,
+      );
+
+      return res.status(200).json({ venda });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async buscarLivros(req, res, next) {
     try {
       const {
@@ -108,13 +131,41 @@ export class LojaController {
     }
   }
 
+  static async verificarPedidoLivroDigital(req, res, next) {
+    try {
+      const { livroId } = req.params;
+
+      const resultado = await LojaService.verificarPedidoLivroDigital(
+        req.user?.id,
+        livroId,
+      );
+
+      return res.status(200).json(resultado);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  static async cancelarPedido(req, res, next) {
+    try {
+      const usuarioId = req.user?.id;
+      const vendaId = req.params.id;
+
+      const venda = await LojaService.cancelarPedido(vendaId, usuarioId);
+
+      return res.status(200).json({ venda });
+    } catch (err) {
+      next(err);
+    }
+  }
   static async realizarVenda(req, res, next) {
     try {
-      const { itens, enderecoId } = req.body;
+      const { itens, enderecoId, modalidadeEntrega } = req.body;
 
       const venda = await LojaService.realizarVenda(req.user?.id, {
         itens,
         enderecoId,
+        modalidadeEntrega,
       });
 
       return res.status(201).json({ venda });
@@ -128,9 +179,9 @@ export class LojaController {
       const usuarioId = req.user?.id;
       const usuarioEmail = req.user?.email;
 
-      const vendaId = Number(req.params.vendaId);
+      const vendaId = String(req.params.vendaId ?? "").trim();
 
-      if (!Number.isSafeInteger(vendaId) || vendaId <= 0) {
+      if (!vendaId) {
         return res.status(400).json({
           mensagem: "Identificador de pedido inválido.",
         });

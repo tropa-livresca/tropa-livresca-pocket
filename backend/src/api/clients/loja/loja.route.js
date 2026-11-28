@@ -3,7 +3,11 @@ import { checkAuth } from "../../common/middlewares/auth.middleware.js";
 import { LojaController } from "./loja.controller.js";
 
 const router = express.Router();
-
+router.patch(
+  "/venda/:id/forma-pagamento",
+  checkAuth,
+  LojaController.atualizarFormaPagamento,
+);
 router.get("/", LojaController.buscarLivros);
 
 router.get("/frete", checkAuth, LojaController.calcularFretePrazo);
@@ -13,6 +17,7 @@ router.get(
   LojaController.buscarHistoricoVendasUsuario,
 );
 router.get("/numero-vendas/:id", LojaController.buscarNumeroVendasLivro);
+
 router.get("/venda/:id", checkAuth, LojaController.consultarVenda);
 router.get(
   "/bibliotecapessoal",
@@ -26,16 +31,24 @@ router.get(
   LojaController.baixarLivroDigital,
 );
 
-router.get("/:id", LojaController.buscarLivroById);
+router.patch("/venda/:id/cancelada", checkAuth, LojaController.cancelarPedido);
 
-router.patch("/status/:id", checkAuth, LojaController.mudarStatusPagamento);
-
-router.post("/venda", checkAuth, LojaController.realizarVenda);
+router.get(
+  "/livro-digital/:livroId/verificar",
+  checkAuth,
+  LojaController.verificarPedidoLivroDigital,
+);
 
 router.post(
   "/:vendaId/reenviar-email",
   checkAuth,
   LojaController.reenviarEmailLivrosDigitais,
 );
+
+router.get("/:id", LojaController.buscarLivroById);
+
+router.patch("/status/:id", checkAuth, LojaController.mudarStatusPagamento);
+
+router.post("/venda", checkAuth, LojaController.realizarVenda);
 
 export default router;

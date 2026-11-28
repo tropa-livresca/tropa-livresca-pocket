@@ -18,11 +18,11 @@ const formatarPreco = (valor) =>
     .replace(".", ",")}`;
 
 export default function PagamentoCartao() {
-  const { state } = useLocation();
+  const location = useLocation();
   const navigate = useNavigate();
 
-  const pedido = state?.pedido;
-  const frete = Number(state?.frete || 0);
+  const pedido = location.state?.pedido;
+  const frete = Number(location.state?.frete ?? pedido?.frete ?? 0);
 
   const { pagarPedido, carregando, erro } = useCompra();
   const { limparCarrinho } = useCarrinho();
@@ -93,7 +93,15 @@ export default function PagamentoCartao() {
   if (!pedido?.id) {
     return (
       <main className={styles.container}>
-        <Link to="/pagamento" className={styles.voltar2}>
+        <Link
+          to="/checkout"
+          state={{
+            pedido,
+            frete,
+            formaPagamento: "cartao",
+          }}
+          className={styles.voltar2}
+        >
           <FiArrowLeft />
           Voltar para o pagamento
         </Link>
@@ -108,9 +116,17 @@ export default function PagamentoCartao() {
   return (
     <main className={styles.container}>
       <div className={styles.topo}>
-        <Link to="/pagamento" className={styles.voltar}>
+        <Link
+          to="/checkout"
+          state={{
+            pedido,
+            frete,
+            formaPagamento: "cartao",
+          }}
+          className={styles.voltar}
+        >
           <FiArrowLeft />
-          Voltar para o pagamento
+          Alterar forma de pagamento
         </Link>
       </div>
 

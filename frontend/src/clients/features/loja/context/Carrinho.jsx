@@ -39,14 +39,19 @@ export const CarrinhoProvider = ({ children }) => {
       );
 
       if (itemExistente) {
+        if (produtoNormalizado.tipo === "Digital") {
+          return itensAtuais;
+        }
+
         return itensAtuais.map((item) =>
           item.id === produtoNormalizado.id &&
-          item.tipo === produtoNormalizado.tipo &&
-          item.tipo === "Físico"
+          item.tipo === produtoNormalizado.tipo
             ? {
                 ...item,
-                quantidade:
+                quantidade: Math.min(
+                  99,
                   Number(item.quantidade) + produtoNormalizado.quantidade,
+                ),
               }
             : item,
         );
@@ -62,7 +67,7 @@ export const CarrinhoProvider = ({ children }) => {
         (item) => item.id === id && item.tipo === tipo,
       );
 
-      if (!itemExistente) return itensAtuais;
+      if (!itemExistente || tipo === "Digital") return itensAtuais;
 
       if (itemExistente.quantidade === 1) {
         return itensAtuais.filter(

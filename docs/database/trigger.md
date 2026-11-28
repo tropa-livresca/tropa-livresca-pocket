@@ -6,9 +6,9 @@ Os gatilhos PostgreSQL não são transferidos automaticamente para o PocketBase.
 
 O projeto possui atualmente o hook em `pocketbase/pb_hooks/main.pb.js`:
 
-| Evento | Collection | Operação |
-| --- | --- | --- |
-| `onRecordAfterCreateSuccess` | `users` | Criar o perfil correspondente |
+| Evento                       | Collection | Operação                      |
+| ---------------------------- | ---------- | ----------------------------- |
+| `onRecordAfterCreateSuccess` | `users`    | Criar o perfil correspondente |
 
 O hook cria `users_profile` com o mesmo ID da conta autenticada, copia telefone e e-mail e define os privilégios iniciais.
 
