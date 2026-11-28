@@ -8,6 +8,41 @@
   background: rgba(0, 0, 0, 0.45);
 }
 
+.acoes {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1.2rem;
+}
+
+.btnCancelar,
+.btnConfirmar {
+  padding: 0.65rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.btnCancelar {
+  background: #fff8d7;
+  border: 1px solid #e2c77c;
+  color: #67170c;
+}
+
+.btnConfirmar {
+  background: #67170c;
+  border: 1px solid #67170c;
+  color: #ede6b3;
+}
+
+.btnCancelar:hover,
+.btnConfirmar:hover {
+  background: #ffbb33;
+  border-color: #ffbb33;
+  transition: 0.3s;
+}
+
 .popup {
   position: relative;
   width: min(90%, 30rem);

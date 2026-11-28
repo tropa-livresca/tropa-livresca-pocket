@@ -14,101 +14,104 @@ export default function NavBarLateral() {
 
   return (
     <aside className={styles.coluna}>
-    <div className={styles.menu}>
-      <div className={styles.blocoConfiguracoes}>
-        <div className={styles.titulo}>Configurações de Conta</div>
+      <div className={styles.menu}>
+        <div className={styles.blocoConfiguracoes}>
+          <div className={styles.titulo}>Configurações de Conta</div>
 
-        <Link
-          to="/admin/configuracoes/alterarsenha"
-          className={styles.linkMenu}
-        >
-          <div className={styles.itemMenu}>Alterar Senha</div>
-        </Link>
-      </div>
-      <div className={styles.titulo}>Geral</div>
-
-      {isMaster && (
-        <Link to="/admin/usuarios">
-          <div className={styles.itemMenu}>Usuários</div>
-        </Link>
-      )}
-
-      <div
-        className={styles.itemMenu}
-        onClick={() => setLivrosAberto(!livrosAberto)}
-      >
-        Livros
-        <FaChevronDown
-          className={`${styles.seta} ${livrosAberto ? styles.setaAberta : ""}`}
-        />
-      </div>
-
-      {livrosAberto && (
-        <div className={styles.subMenu}>
-          <Link to="/admin/livros/painel" className={styles.subItem}>
-            Painel Livros
-          </Link>
-
-          <Link to="/admin/livros/revisoes" className={styles.subItem}>
-            Revisões
+          <Link
+            to="/admin/configuracoes/alterarsenha"
+            className={styles.linkMenu}
+          >
+            <div className={styles.itemMenu}>Alterar Senha</div>
           </Link>
         </div>
-      )}
+        <div className={styles.titulo}>Geral</div>
 
-      <div className={`${styles.titulo} ${styles.tituloAdministracao}`}>
-        Administração
-      </div>
+        {isMaster && (
+          <Link to="/admin/usuarios">
+            <div className={styles.itemMenu}>Usuários</div>
+          </Link>
+        )}
 
-      {isMaster && (
+        <div
+          className={styles.itemMenu}
+          onClick={() => setLivrosAberto(!livrosAberto)}
+        >
+          Livros
+          <FaChevronDown
+            className={`${styles.seta} ${livrosAberto ? styles.setaAberta : ""}`}
+          />
+        </div>
+
+        {livrosAberto && (
+          <div className={styles.subMenu}>
+            <Link to="/admin/livros/painel" className={styles.subItem}>
+              Painel Livros
+            </Link>
+
+            <Link to="/admin/livros/revisoes" className={styles.subItem}>
+              Revisões
+            </Link>
+          </div>
+        )}
+
+        <div className={`${styles.titulo} ${styles.tituloAdministracao}`}>
+          Administração
+        </div>
+
+        {isMaster && (
+          <>
+            <div
+              className={styles.itemMenu}
+              onClick={() => setEcommerceAberto(!ecommerceAberto)}
+            >
+              E-commerce
+              <FaChevronDown
+                className={`${styles.seta} ${
+                  ecommerceAberto ? styles.setaAberta : ""
+                }`}
+              />
+            </div>
+
+            {ecommerceAberto && (
+              <div className={styles.subMenu}>
+                <Link to="/admin/ecommerce/pedidos" className={styles.subItem}>
+                  Pedidos e Entregas
+                </Link>
+              </div>
+            )}
+          </>
+        )}
         <>
           <div
             className={styles.itemMenu}
-            onClick={() => setEcommerceAberto(!ecommerceAberto)}
+            onClick={() => setAnalisesAberto(!analisesAberto)}
           >
-            E-commerce
+            Desempenho
             <FaChevronDown
               className={`${styles.seta} ${
-                ecommerceAberto ? styles.setaAberta : ""
+                analisesAberto ? styles.setaAberta : ""
               }`}
             />
           </div>
 
-          {ecommerceAberto && (
+          {analisesAberto && (
             <div className={styles.subMenu}>
-              <Link to="/admin/ecommerce/pedidos" className={styles.subItem}>
-                Pedidos e Entregas
+              {isMaster && (
+                <Link
+                  to="/admin/analises/financeiro"
+                  className={styles.subItem}
+                >
+                  Financeiro
+                </Link>
+              )}
+              <Link to="/admin/analises/graficos" className={styles.subItem}>
+                Gráficos
               </Link>
             </div>
           )}
         </>
-      )}
-      <>
-        <div
-          className={styles.itemMenu}
-          onClick={() => setAnalisesAberto(!analisesAberto)}
-        >
-          Desempenho
-          <FaChevronDown
-            className={`${styles.seta} ${
-              analisesAberto ? styles.setaAberta : ""
-            }`}
-          />
-        </div>
-
-        {analisesAberto && (
-          <div className={styles.subMenu}>
-            {isMaster && (
-              <Link to="/admin/analises/financeiro" className={styles.subItem}>
-                Financeiro
-              </Link>
-            )}
-            <Link to="/admin/analises/graficos" className={styles.subItem}>
-              Gráficos
-            </Link>
-          </div>
-        )}
-      </>
-    </div>
+      </div>
     </aside>
   );
 }

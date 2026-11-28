@@ -300,7 +300,6 @@ button.carregar:disabled {
   transform: none;
 }
 
-
 .container > p[role="status"],
 .container > p[role="alert"] {
   margin: 0;

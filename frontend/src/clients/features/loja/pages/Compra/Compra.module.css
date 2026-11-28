@@ -234,7 +234,7 @@
   font-size: 1rem;
   cursor: pointer;
   box-shadow: 0 6px 14px rgba(103, 23, 12, 0.2);
- transition: 0.3s;
+  transition: 0.3s;
 }
 
 .botao:hover:not(:disabled) {

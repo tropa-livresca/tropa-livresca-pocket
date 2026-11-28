@@ -1,8 +1,8 @@
-
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import Popup from "../../../../components/PopUp/Popup.jsx";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
-import { FaCheckCircle } from "react-icons/fa";
+import { FaCheckCircle, FaTimesCircle, FaClock } from "react-icons/fa";
 import DescricaoTela from "../../../../components/DescricaoTela/DescricaoTela";
 import base from "../Compra/Compra.module.css";
 import styles from "./ResumoCompra.module.css";
@@ -20,6 +20,8 @@ const formatarData = (data) =>
 export default function ResumoCompra() {
   const { id } = useParams();
   const navigate = useNavigate();
+
+  const [mostrarConfirmacao, setMostrarConfirmacao] = useState(false);
 
   const {
     pedido,
@@ -84,15 +86,10 @@ export default function ResumoCompra() {
   const endereco = pedido.endereco_entrega;
 
   const handleCancelarPedido = async () => {
-    const confirmar = window.confirm(
-      "Tem certeza de que deseja cancelar este pedido?",
-    );
-
-    if (!confirmar) return;
-
     const sucesso = await cancelarPedido(id);
 
     if (sucesso) {
+      setMostrarConfirmacao(false);
       await buscarPedido(id);
     }
   };
@@ -153,9 +150,7 @@ export default function ResumoCompra() {
                         <button
                           className={styles.botaoSecundario}
                           type="button"
-                          onClick={() =>
-                            reenviarEmailLivrosDigitais(pedido.id)
-                          }
+                          onClick={() => reenviarEmailLivrosDigitais(pedido.id)}
                         >
                           Reenviar Email
                         </button>
@@ -173,6 +168,97 @@ export default function ResumoCompra() {
               </section>
             )}
 
+            {pendente && (
+              <section className={styles.confirmacao}>
+                <div className={styles.confirmacaoIcone}>
+                  <FaClock />
+                </div>
+
+                <div className={styles.confirmacaoTexto}>
+                  <h3>Pagamento pendente!</h3>
+
+                  <p>
+                    O pagamento do pedido
+                    <span className={styles.numero}> #{pedido.id}</span> ainda
+                    não foi confirmado.
+                  </p>
+
+                  <p>
+                    Para concluir sua compra, realize o pagamento utilizando a
+                    forma selecionada. Assim que for aprovado, o status do
+                    pedido será atualizado.
+                  </p>
+
+                  <p>Pague e tenha uma boa leitura!</p>
+
+                  <div className={styles.acoes}>
+                    <Link
+                      to={`/checkout/${frete.toFixed(2)}/${pedido.modalidade_entrega}`}
+                      state={{
+                        pedido,
+                        formaPagamento,
+                        frete,
+                      }}
+                      className={styles.botaoPrimario}
+                    >
+                      Continuar pagamento
+                    </Link>
+
+                    <button
+                      className={`${styles.botaoMeusPedidos}`}
+                      type="button"
+                      onClick={() => navigate("/pedidos")}
+                    >
+                      Ver meus pedidos
+                    </button>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {cancelado && (
+              <section className={styles.confirmacao}>
+                <div className={styles.confirmacaoIcone}>
+                  <FaTimesCircle />
+                </div>
+
+                <div className={styles.confirmacaoTexto}>
+                  <h3>Pedido cancelado!</h3>
+
+                  <p>
+                    O pedido
+                    <span className={styles.numero}> #{pedido.id}</span> foi
+                    cancelado com sucesso.
+                  </p>
+
+                  <p>
+                    A compra não será concluída e os itens não serão enviados.
+                    Caso tenha realizado algum pagamento, entre em contato com
+                    nosso suporte para obter orientações.
+                  </p>
+
+                  <p>Esperamos ter você conosco em uma próxima leitura!</p>
+
+                  <div className={styles.acoes}>
+                    <button
+                      className={styles.botaoPrimario}
+                      type="button"
+                      onClick={() => navigate("/loja")}
+                    >
+                      Voltar à loja
+                    </button>
+
+                    <button
+                      className={styles.botaoMeusPedidos}
+                      type="button"
+                      onClick={() => navigate("/pedidos")}
+                    >
+                      Ver meus pedidos
+                    </button>
+                  </div>
+                </div>
+              </section>
+            )}
             {endereco && (
               <section className={base.cartao}>
                 <h2>Entrega</h2>
@@ -180,9 +266,7 @@ export default function ResumoCompra() {
                 <p className={base.aviso}>
                   {endereco.rua},{" "}
                   <span className={styles.numero}>{endereco.num}</span>
-                  {endereco.complemento
-                    ? ` - ${endereco.complemento}`
-                    : ""}
+                  {endereco.complemento ? ` - ${endereco.complemento}` : ""}
                   <br />
                   {endereco.bairro} · {endereco.cidade}/{endereco.estado} ·{" "}
                   <span className={styles.numero}>CEP {endereco.cep}</span>
@@ -256,7 +340,7 @@ export default function ResumoCompra() {
 
                   <button
                     type="button"
-                    onClick={handleCancelarPedido}
+                    onClick={() => setMostrarConfirmacao(true)}
                     className={styles.cancelando}
                     disabled={carregando}
                   >
@@ -297,6 +381,14 @@ export default function ResumoCompra() {
           </div>
         </div>
       </div>
+      {mostrarConfirmacao && (
+        <Popup
+          tipo="confirmacao"
+          mensagem="Tem certeza de que deseja cancelar este pedido? Essa ação não poderá ser desfeita."
+          fechar={() => setMostrarConfirmacao(false)}
+          confirmar={handleCancelarPedido}
+        />
+      )}
     </main>
   );
 }

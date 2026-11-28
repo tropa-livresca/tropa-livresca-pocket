@@ -109,8 +109,10 @@ export default function Pagamento() {
           id: item.id,
           tipo: item.fisico ? "Físico" : "Digital",
           titulo: item.livros?.titulo || "Livro",
-          autor: item.livros?.autor || "",
-          capa: item.livros?.capa || null,
+          autor: item.livros?.users_profile
+            ? `${item.livros.users_profile.nome || ""} ${item.livros.users_profile.sobrenome || ""}`.trim()
+            : "",
+          capa: item.livros?.capa?.frente || null,
           preco: Number(item.preco_unitario || 0),
           quantidade: Number(item.qtd || 0),
         }))
