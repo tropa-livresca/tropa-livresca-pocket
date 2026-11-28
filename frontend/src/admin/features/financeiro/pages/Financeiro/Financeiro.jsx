@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FiArrowDownLeft, FiArrowUpRight } from "react-icons/fi";
+import { FiArrowDownLeft, FiArrowUpRight, FiChevronDown } from "react-icons/fi";
 import styles from "./Financeiro.module.css";
 import { useFinanceiro } from "../../hooks/useFinanceiro";
 import Carregando from "../../../../components/Carregando/Carregando";
@@ -14,6 +14,26 @@ const formatarPreco = (valor) =>
 
 const formatarData = (data) =>
   data ? new Date(data).toLocaleDateString("pt-BR") : "";
+
+const nomePeriodo = {
+  "": "Todo o período",
+  7: (
+    <>
+      Últimos <span className={styles.numero}>7</span> dias
+    </>
+  ),
+  30: (
+    <>
+      Últimos <span className={styles.numero}>30</span> dias
+    </>
+  ),
+  90: (
+    <>
+      Últimos <span className={styles.numero}>90</span> dias
+    </>
+  ),
+  ano: "Este ano",
+};
 
 const destacarNumeros = (texto, classe) =>
   String(texto || "")
@@ -32,6 +52,7 @@ export default function Financeiro() {
   const { dados, carregando, erro, buscarFinanceiro } = useFinanceiro();
 
   const [periodo, setPeriodo] = useState("");
+  const [periodoAberto, setPeriodoAberto] = useState(false);
   const [pagina, setPagina] = useState(1);
 
   useEffect(() => {
@@ -68,6 +89,12 @@ export default function Financeiro() {
     (pagina - 1) * LIMITE,
     pagina * LIMITE,
   );
+
+  const selecionarPeriodo = (valor) => {
+    setPeriodo(valor);
+    setPagina(1);
+    setPeriodoAberto(false);
+  };
 
   return (
     <main className={styles.mainContainer}>
@@ -112,25 +139,43 @@ export default function Financeiro() {
             </div>
 
             <section className={styles.cartao}>
-              <h2 className={styles.subtitulo}>Extrato da plataforma</h2>
+              <div className={styles.cabecalhoExtrato}>
+                <div>
+                  <h2 className={styles.subtitulo}>Extrato da plataforma</h2>
+                  <p className={styles.descricaoExtrato}>
+                    Acompanhe o extrato da plataforma.
+                  </p>
+                </div>
 
-              <div>
-                <label htmlFor="periodoFinanceiro">Filtrar por período: </label>
+                <div className={styles.selectCustom}>
+                  <button
+                    type="button"
+                    className={styles.selectBotao}
+                    onClick={() => setPeriodoAberto(!periodoAberto)}
+                  >
+                    <span>{nomePeriodo[periodo]}</span>
+                    <FiChevronDown
+                      className={periodoAberto ? styles.iconeAberto : ""}
+                    />
+                  </button>
 
-                <select
-                  id="periodoFinanceiro"
-                  value={periodo}
-                  onChange={(e) => {
-                    setPeriodo(e.target.value);
-                    setPagina(1);
-                  }}
-                >
-                  <option value="">Todo o período</option>
-                  <option value="7">Últimos 7 dias</option>
-                  <option value="30">Últimos 30 dias</option>
-                  <option value="90">Últimos 90 dias</option>
-                  <option value="ano">Este ano</option>
-                </select>
+                  {periodoAberto && (
+                    <div className={styles.opcoes}>
+                      {["", "7", "30", "90", "ano"].map((valor) => (
+                        <button
+                          key={valor}
+                          type="button"
+                          className={`${styles.opcao} ${
+                            periodo === valor ? styles.opcaoSelecionada : ""
+                          }`}
+                          onClick={() => selecionarPeriodo(valor)}
+                        >
+                          {nomePeriodo[valor]}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
               {extratoFiltrado.length === 0 ? (

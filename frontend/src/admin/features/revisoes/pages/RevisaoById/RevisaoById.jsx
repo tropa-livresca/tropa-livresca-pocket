@@ -195,29 +195,51 @@ export default function RevisaoById() {
                 {typeof manuscrito === "string" &&
                   manuscrito &&
                   !removerArquivo && (
-                    <div className={styles.arquivoBox}>
-                      <span>Arquivo atual anexado ao sistema</span>
-
-                      <a
-                        href={manuscrito}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={styles.linkArquivo}
-                      >
-                        Visualizar arquivo <FaExternalLinkAlt size={12} />
-                      </a>
+                    <div>
                       {isEdicao && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setManuscrito(null);
-                            setRemoverArquivo(true);
-                          }}
-                          className={styles.botaoLimpar}
-                        >
-                          <FaTimes /> Remover anexo
-                        </button>
+                        <div className={styles.ih}>
+                          <span className={styles.manuscritospan}>
+                            Manuscrito anexado
+                          </span>
+                        </div>
                       )}
+                      <div className={styles.arquivoBox}>
+                        <div className={styles.arquivoInfo}>
+                          <div className={styles.arquivoIcone}>
+                            <FaFilePdf />
+                          </div>
+
+                          <div className={styles.arquivoTexto}>
+                            <span>Arquivo PDF disponível</span>
+                          </div>
+                        </div>
+
+                        <div className={styles.arquivoAcoes}>
+                          <a
+                            href={manuscrito}
+                            target="_blank"
+                            rel="noreferrer"
+                            className={styles.linkArquivo}
+                          >
+                            <FaExternalLinkAlt />
+                            <span>Visualizar</span>
+                          </a>
+
+                          {isEdicao && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setManuscrito(null);
+                                setRemoverArquivo(true);
+                              }}
+                              className={styles.removerAnexo}
+                            >
+                              <FaTrash />
+                              <span>Remover</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   )}
 
@@ -252,6 +274,7 @@ export default function RevisaoById() {
           </div>
         )}
       </div>
+
       {popup && (
         <Popup
           tipo={popup.tipo}

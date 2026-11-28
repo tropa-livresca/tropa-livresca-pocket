@@ -92,9 +92,7 @@
 }
 
 .subtitulo {
-  margin: 0 0 0.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 1.8px solid #d4b46a;
+  margin: 0;
   color: #67170c;
   font-size: 1.3rem;
 }
@@ -194,6 +192,99 @@
   border-radius: 1rem;
   background: #ffe9e6;
   color: #a1260f;
+}
+
+.cabecalhoExtrato {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-bottom: -0.4rem;
+  padding-bottom: 1.3rem;
+  border-bottom: 1px solid #e3d5ad;
+}
+
+.descricaoExtrato {
+  margin: 0.3rem 0 0;
+  color: var(--cor-texto-muted);
+  font-size: 0.95rem;
+  text-align: left;
+}
+.selectCustom {
+  position: relative;
+  width: 14rem;
+  min-width: 0;
+}
+
+.selectBotao {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px solid #c9998d;
+  background: transparent;
+  color: #67170c;
+  font-family: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+
+.selectBotao:hover,
+.selectBotao:focus {
+  border-color: #67170c;
+}
+
+.selectBotao svg {
+  flex-shrink: 0;
+  font-size: 1rem;
+  transition: transform 0.2s ease;
+  color: #67170c;
+}
+
+.iconeAberto {
+  transform: rotate(180deg);
+}
+
+.opcoes {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  width: 100%;
+  min-width: 100%;
+  padding: 0.2rem;
+  background: #fffdf7;
+  border-radius: 0.75rem;
+  box-shadow:
+    0 10px 25px rgba(103, 23, 12, 0.13),
+    0 3px 8px rgba(103, 23, 12, 0.07);
+}
+
+.opcao {
+  display: block;
+  width: 100%;
+  padding: 0.7rem 0.75rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #67170c;
+  font-family: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.opcao:hover {
+  background-color: #ffecc9;
+  color: #ffbb33;
+  transition: 0.3s;
 }
 
 @media (max-width: 700px) {

@@ -28,7 +28,7 @@
 
 .cabecalhoProdutos {
   display: grid;
-  grid-template-columns: minmax(18rem, 1fr) 7rem 7rem 7rem 7rem;
+  grid-template-columns: minmax(18rem, 1fr) 7rem 7rem 7rem 7rem 7rem;
   gap: 1rem;
   align-items: center;
   padding: 1rem 1.5rem;
@@ -64,13 +64,19 @@
 
 .itemProduto {
   display: grid;
-  grid-template-columns: minmax(18rem, 1fr) 7rem 7rem 7rem 7rem;
+  grid-template-columns: minmax(18rem, 1fr) 7rem 7rem 7rem 7rem 7rem;
   gap: 1rem;
   align-items: center;
   padding: 1.2rem 1.5rem;
   border-top: 1px solid #e3d5ad;
   color: #67170c;
   font-size: 0.9rem;
+}
+
+.tipoLivro{
+  color: #67170c;
+  font-size: 1.2rem;
+  font-weight: 600;
 }
 
 .itemProduto > span,
@@ -236,6 +242,7 @@
   cursor: pointer;
   text-decoration: none;
   margin-top: 0;
+  margin-bottom: 0;
 }
 
 .button:hover {

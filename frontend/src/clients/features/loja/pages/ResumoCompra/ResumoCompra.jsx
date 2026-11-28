@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
@@ -60,9 +61,9 @@ export default function ResumoCompra() {
   const formaPagamento = pedido.forma_pagamento || "";
 
   const metodosPagamento = {
-    cartao: "Cartão de crédito ou débito",
+    cartao: "Cartão",
     pix: "Pix",
-    boleto: "Boleto bancário",
+    boleto: "Boleto",
   };
 
   const nomeMetodoPagamento =
@@ -78,6 +79,7 @@ export default function ResumoCompra() {
   const frete = Number(
     Math.max(0, Number(pedido.total || 0) - totalItens).toFixed(2),
   );
+
   const temDigital = itens.some((item) => !item.fisico);
   const endereco = pedido.endereco_entrega;
 
@@ -94,6 +96,7 @@ export default function ResumoCompra() {
       await buscarPedido(id);
     }
   };
+
   return (
     <main className={styles.main}>
       <DescricaoTela
@@ -150,7 +153,9 @@ export default function ResumoCompra() {
                         <button
                           className={styles.botaoSecundario}
                           type="button"
-                          onClick={() => reenviarEmailLivrosDigitais(pedido.id)}
+                          onClick={() =>
+                            reenviarEmailLivrosDigitais(pedido.id)
+                          }
                         >
                           Reenviar Email
                         </button>
@@ -175,7 +180,9 @@ export default function ResumoCompra() {
                 <p className={base.aviso}>
                   {endereco.rua},{" "}
                   <span className={styles.numero}>{endereco.num}</span>
-                  {endereco.complemento ? ` - ${endereco.complemento}` : ""}
+                  {endereco.complemento
+                    ? ` - ${endereco.complemento}`
+                    : ""}
                   <br />
                   {endereco.bairro} · {endereco.cidade}/{endereco.estado} ·{" "}
                   <span className={styles.numero}>CEP {endereco.cep}</span>
@@ -212,10 +219,12 @@ export default function ResumoCompra() {
                   {formatarPreco(pedido.total)}
                 </strong>
               </div>
+
               <div className={base.linha}>
                 <span>Forma de pagamento</span>
                 <strong>{nomeMetodoPagamento}</strong>
               </div>
+
               <p
                 className={`${styles.status2} ${
                   pago
@@ -232,7 +241,7 @@ export default function ResumoCompra() {
               </p>
 
               {pendente && (
-                <>
+                <div className={styles.acoesPedido}>
                   <Link
                     to={`/checkout/${frete.toFixed(2)}/${pedido.modalidade_entrega}`}
                     state={{
@@ -240,7 +249,7 @@ export default function ResumoCompra() {
                       formaPagamento,
                       frete,
                     }}
-                    className={styles.botaoPrimario}
+                    className={styles.botaoPrimario2}
                   >
                     Pagar
                   </Link>
@@ -248,12 +257,14 @@ export default function ResumoCompra() {
                   <button
                     type="button"
                     onClick={handleCancelarPedido}
+                    className={styles.cancelando}
                     disabled={carregando}
                   >
                     {carregando ? "Cancelando..." : "Cancelar pedido"}
                   </button>
-                </>
+                </div>
               )}
+
               <Link to="/pedidos" className={base.voltar}>
                 <FiArrowLeft /> Ver meus pedidos
               </Link>

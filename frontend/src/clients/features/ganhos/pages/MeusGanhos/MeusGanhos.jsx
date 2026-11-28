@@ -320,9 +320,14 @@ export default function MeusGanhos() {
             </section>
 
             <section className={styles.cartao}>
-              <strong className={styles.ex}>Extrato</strong>
+              <div className={styles.cabecalhoExtrato}>
+                <div>
+                  <strong className={styles.ex}>Extrato</strong>
+                  <p className={styles.descricaoExtrato}>
+                    Acompanhe seus direitos autorais e saques.
+                  </p>
+                </div>
 
-              <div className={styles.filtrosExtrato}>
                 <div className={styles.selectCustom}>
                   <button
                     type="button"
