@@ -1,16 +1,15 @@
 # Arquitetura do Sistema
 
-Este documento descreve a estrutura atual da aplicação Tropa Livresca, suas tecnologias e o fluxo de comunicação entre o frontend, a API e os serviços de infraestrutura.
+Este documento descreve a estrutura atual da aplicação Tropa Livresca, suas tecnologias e o fluxo de comunicação entre o frontend, o backend e os serviços de infraestrutura.
 
 ## Tecnologias
 
 - **Frontend:** React 19, Vite 8 e React Router 7.
 - **Backend:** Node.js 20 e Express 5, organizados em workspaces npm.
 - **Persistência, autenticação e armazenamento:** PocketBase, com banco de dados SQLite, gerenciamento de usuários, autenticação e arquivos.
-- **E-mail:** Nodemailer.
-- **Empacotamento do backend:** esbuild, Node.js SEA e postject.
+- **E-mail:** Nodemailer, responsável pela integração com servidores SMTP.
+- **Empacotamento do backend:** esbuild, Node.js Single Executable Applications (SEA) e postject.
 - **Execução portátil:** executáveis para Windows, com inicialização coordenada por arquivo BAT.
-- **Testes de integração da API:** Jest, SWC e Supertest, conforme a configuração do projeto.
 
 ## Visão do Sistema
 
@@ -30,7 +29,7 @@ flowchart LR
     E --> SMTP[Servidor SMTP]
 ```
 
-Os módulos funcionais do backend seguem uma arquitetura em camadas quando aplicável: as rotas conectam os endpoints aos middlewares e controllers; os controllers tratam o ciclo HTTP; os services coordenam as regras de negócio; e os models concentram as operações de acesso aos dados.
+Os módulos funcionais do backend seguem uma arquitetura em camadas, quando aplicável: as rotas conectam os endpoints aos middlewares e controllers; os controllers tratam o ciclo HTTP; os services coordenam as regras de negócio; e os models concentram as operações de acesso aos dados.
 
 A infraestrutura compartilhada fica em `backend/src/api/common`.
 
@@ -52,16 +51,8 @@ Os recursos compartilhados ficam em `backend/src/api/common`, organizados em dir
 
 A comunicação com o PocketBase é realizada pelo SDK JavaScript, centralizado na infraestrutura compartilhada do backend. Os models e helpers responsáveis pela integração abstraem operações de consulta, autenticação e manipulação de arquivos.
 
-## Frontend
+O PocketBase disponibiliza os recursos de persistência, gerencia as collections, aplica as regras de acesso configuradas e oferece mecanismos de autenticação e armazenamento de arquivos. Os dados são persistidos em SQLite, enquanto os arquivos enviados são armazenados pelo próprio PocketBase.
 
-O ponto de entrada `frontend/src/main.jsx` renderiza a aplicação, enquanto `App.jsx` organiza os provedores de contexto e a estrutura principal.
+## Execução e Empacotamento
 
-O roteador em `frontend/src/common/routes/RoutesApp.jsx` encaminha as páginas para as áreas administrativa, de autenticação e de clientes.
-
-As funcionalidades são organizadas em `frontend/src/admin` e `frontend/src/clients`. Elementos compartilhados, configurações, contextos, hooks e serviços ficam em `frontend/src/common`.
-
-O serviço `frontend/src/common/services/api.js` disponibiliza `apiFetch`, responsável pelas requisições HTTP à API. As chamadas incluem credenciais por meio de `credentials: "include"`, permitindo o envio dos cookies de autenticação.
-
-Na versão portátil, o frontend compilado é servido pelo próprio backend Express, permitindo que a interface e a API sejam acessadas pela mesma origem.
-
-##
+O backend pode ser distribuído como um executável para Windows, gerado a partir do código JavaScript compilado

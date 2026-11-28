@@ -131,6 +131,21 @@ export class LojaController {
     }
   }
 
+  static async verificarPedidoLivroDigital(req, res, next) {
+    try {
+      const { livroId } = req.params;
+
+      const resultado = await LojaService.verificarPedidoLivroDigital(
+        req.user?.id,
+        livroId,
+      );
+
+      return res.status(200).json(resultado);
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async cancelarPedido(req, res, next) {
     try {
       const usuarioId = req.user?.id;
@@ -164,9 +179,9 @@ export class LojaController {
       const usuarioId = req.user?.id;
       const usuarioEmail = req.user?.email;
 
-      const vendaId = Number(req.params.vendaId);
+      const vendaId = String(req.params.vendaId ?? "").trim();
 
-      if (!Number.isSafeInteger(vendaId) || vendaId <= 0) {
+      if (!vendaId) {
         return res.status(400).json({
           mensagem: "Identificador de pedido inválido.",
         });

@@ -359,7 +359,6 @@
   cursor: pointer;
 }
 
-
 .btnSeta svg,
 .btnMais svg {
   width: 0.8rem;
@@ -391,8 +390,8 @@
   font-weight: 600;
 }
 
-.num{
-font-family: none;
+.num {
+  font-family: none;
 }
 @media (min-width: 1600px) {
   .livros {

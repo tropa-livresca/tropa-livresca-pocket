@@ -38,7 +38,7 @@ export class AuthModel {
         throw error;
       }
 
-      const { senha_admin, ...usuarioSeguro } = usuario;
+      const { senha_admin: _senhaAdmin, ...usuarioSeguro } = usuario;
 
       return usuarioSeguro;
     } catch (error) {
@@ -121,7 +121,7 @@ export class AuthModel {
         throw new Error("Credenciais administrativas inválidas.");
       }
 
-      const { senha_admin, ...usuarioSeguro } = usuario;
+      const { senha_admin: _senhaAdmin, ...usuarioSeguro } = usuario;
 
       return {
         data: {

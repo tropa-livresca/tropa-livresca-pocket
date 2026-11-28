@@ -17,7 +17,6 @@ pocketbase/
 ├── pocketbase.exe
 ├── pb_data/
 ├── pb_hooks/
-│   └── main.pb.js
 └── pb_migrations/
 ```
 

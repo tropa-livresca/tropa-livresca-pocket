@@ -503,7 +503,7 @@ export const AutopublicacaoProvider = ({ children }) => {
       throw error;
     }
   };
-  
+
   const rascunhoPronto = Boolean(userId && rascunhoUsuarioId === userId);
 
   return (

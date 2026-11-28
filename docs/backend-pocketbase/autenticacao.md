@@ -1,52 +1,59 @@
 # Autenticação
 
-O PocketBase fornece uma collection `users` de autenticação nativa com registro, login, renovação de sessão e OAuth2.
+O PocketBase disponibiliza collections de autenticação nativas, com recursos de cadastro, login, renovação de sessão e autenticação por provedores OAuth2.
 
 ## Fluxo principal
 
-1. A pessoa cria uma conta ou entra pela tela de autenticação.
-2. O PocketBase valida as credenciais e gera o token de sessão.
-3. O cliente envia o token nas requisições protegidas.
-4. As regras das collections verificam identidade e permissões.
-5. O cliente pode renovar ou encerrar a sessão pelo SDK ou pela API REST.
+1. A pessoa realiza o cadastro ou login pela interface da aplicação.
+2. O frontend encaminha as credenciais ao backend Express, que intermedeia a comunicação com o PocketBase.
+3. O PocketBase valida as credenciais e retorna os dados de autenticação e o token de sessão.
+4. O backend utiliza o token de autenticação nas operações protegidas realizadas junto ao PocketBase.
+5. As regras de acesso das collections verificam a identidade autenticada e as permissões aplicáveis.
+6. A sessão pode ser renovada ou encerrada por meio do SDK ou da API REST do PocketBase.
 
 ## Perfil e privilégios
 
-Quando um usuário é criado, o hook `main.pb.js` cria automaticamente o registro correspondente em `users_profile`.
+Quando uma conta é criada na collection de autenticação, o hook `main.pb.js` executa a criação do registro correspondente em `users_profile`.
 
-Os campos usados para autorização são:
+Os principais campos utilizados no controle de acesso são:
 
-- `is_admin`: concede acesso ao painel administrativo
-- `is_master`: concede privilégios adicionais
-- `primeiro_acesso`: indica que o usuário ainda precisa concluir o primeiro acesso
-- `funcao`: classificação funcional opcional
-- `auth_user`: relação com a collection nativa `users`
+- `is_admin`: indica se a pessoa possui acesso administrativo.
+- `is_master`: identifica a conta administrativa com privilégios adicionais.
+- `primeiro_acesso`: indica se a pessoa precisa concluir as etapas do primeiro acesso.
+- `auth_user`: relação entre o perfil e a collection nativa de autenticação, caso esse campo esteja configurado no projeto.
 
-O frontend não deve considerar um valor enviado pelo usuário como prova de privilégio. Sempre valide `is_admin` e `is_master` pelas regras do PocketBase ou no backend intermediário.
+O frontend não deve considerar valores enviados pela própria pessoa como comprovação de privilégios. As permissões devem ser verificadas no backend e nas regras de acesso do PocketBase.
 
 ## Regras das collections
 
-As regras `listRule`, `viewRule`, `createRule`, `updateRule` e `deleteRule` devem ser definidas no painel administrativo para cada collection.
+As regras `listRule`, `viewRule`, `createRule`, `updateRule` e `deleteRule` controlam as operações permitidas em cada collection.
 
-Exemplos de conceitos:
+As regras devem ser configuradas conforme a finalidade dos dados e a estrutura das relações existentes.
 
-- Dados públicos: permitir leitura somente das fields necessárias.
-- Perfil próprio: `@request.auth.id != "" && auth_user = @request.auth.id`.
-- Administração: `@request.auth.id != "" && auth_user.is_admin = true`.
+Exemplos de critérios de autorização:
 
-As expressões devem ser testadas contra cada operação antes da publicação.
+- **Dados públicos:** permitir a leitura apenas das informações destinadas à consulta pública.
+- **Perfil próprio:** permitir o acesso somente ao registro associado à conta autenticada.
+- **Administração:** permitir operações administrativas somente a contas com privilégios autorizados.
+- **Dados privados:** restringir a consulta e a alteração ao proprietário ou às contas autorizadas.
+
+As expressões utilizadas devem corresponder aos campos e relacionamentos efetivamente configurados no PocketBase e ser testadas para cada operação antes da publicação.
 
 ## OAuth2
 
-OAuth2 pode ser configurado no painel PocketBase em **Settings > Auth providers**. Configure também as URLs autorizadas e os callbacks no provedor externo.
+A autenticação OAuth2 pode ser configurada no painel administrativo do PocketBase, em **Settings > Auth providers**.
 
-Os campos adicionais do usuário `nome`, `sobrenome` e `telefone` são adicionados pela migração da collection autenticada.
+Para habilitar um provedor externo, é necessário configurar suas credenciais, as URLs autorizadas e os endereços de callback correspondentes.
+
+Os campos adicionais do usuário, como `nome`, `sobrenome` e `telefone`, devem estar configurados na collection de autenticação.
 
 ## Segurança
 
-- Use HTTPS em produção.
-- Restrinja a conta de superusuário.
-- Não exponha o token de superusuário no frontend.
-- Não desative as regras das collections em produção.
-- Configure CORS e origens permitidas no servidor.
+- Utilize HTTPS em produção.
+- Restrinja o acesso à conta de superusuário.
+- Nunca exponha credenciais ou tokens de superusuário no frontend.
+- Mantenha regras de acesso adequadas em todas as collections.
+- Configure o CORS e as origens permitidas no servidor.
+- Valide a identidade e os privilégios das pessoas usuárias no backend.
+- Armazene os tokens de sessão de maneira segura.
 - Faça backup do diretório `pb_data` antes de atualizar o PocketBase.

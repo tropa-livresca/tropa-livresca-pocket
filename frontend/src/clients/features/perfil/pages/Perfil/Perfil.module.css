@@ -326,7 +326,7 @@ textarea {
   gap: 1rem;
   align-items: center;
   cursor: pointer;
-    margin-bottom:0.7rem;
+  margin-bottom: 0.7rem;
 }
 
 .carregar span {
@@ -467,7 +467,7 @@ textarea {
   gap: 1rem;
   width: 100%;
   margin: 0.3rem 0 0.5rem;
-  margin-bottom:1rem;
+  margin-bottom: 1rem;
 }
 
 .dadosBancariosResumo > div {

@@ -33,16 +33,22 @@ router.get(
 
 router.patch("/venda/:id/cancelada", checkAuth, LojaController.cancelarPedido);
 
-router.get("/:id", LojaController.buscarLivroById);
-
-router.patch("/status/:id", checkAuth, LojaController.mudarStatusPagamento);
-
-router.post("/venda", checkAuth, LojaController.realizarVenda);
+router.get(
+  "/livro-digital/:livroId/verificar",
+  checkAuth,
+  LojaController.verificarPedidoLivroDigital,
+);
 
 router.post(
   "/:vendaId/reenviar-email",
   checkAuth,
   LojaController.reenviarEmailLivrosDigitais,
 );
+
+router.get("/:id", LojaController.buscarLivroById);
+
+router.patch("/status/:id", checkAuth, LojaController.mudarStatusPagamento);
+
+router.post("/venda", checkAuth, LojaController.realizarVenda);
 
 export default router;

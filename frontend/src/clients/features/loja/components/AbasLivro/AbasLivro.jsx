@@ -41,16 +41,16 @@ export default function AbasLivro({ livroId, descricao, autor, avaliacoes }) {
 
         {aba === "autor" && (
           <>
-          <div className={styles.conteudo2}>
-            <p className={styles.desc}>
-              {autor?.descricao ||
-                `${autor?.nome || "O autor"} ainda não escreveu uma apresentação.`}
-            </p>
-            {autor?.id && (
-              <Link to={`/autores/${autor.id}`} className={styles.linkAutor}>
-                Ver perfil completo do autor
-              </Link>
-            )}
+            <div className={styles.conteudo2}>
+              <p className={styles.desc}>
+                {autor?.descricao ||
+                  `${autor?.nome || "O autor"} ainda não escreveu uma apresentação.`}
+              </p>
+              {autor?.id && (
+                <Link to={`/autores/${autor.id}`} className={styles.linkAutor}>
+                  Ver perfil completo do autor
+                </Link>
+              )}
             </div>
           </>
         )}

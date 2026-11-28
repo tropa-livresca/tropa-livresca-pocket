@@ -288,6 +288,89 @@ export class LojaModel {
     }
   }
 
+  static async verificarPedidoLivroDigital(usuarioId, livroId) {
+    const pb = await criarClienteModel();
+
+    try {
+      const vendas = await pb.collection(COLECAO_VENDAS).getFullList({
+        filter: pb.filter(
+          `${RELACAO_PERFIL} = {:usuarioId} && (status_pagamento = 'Pendente' || status_pagamento = 'Pago')`,
+          { usuarioId },
+        ),
+        fields: "id,status_pagamento",
+      });
+
+      if (vendas.length === 0) return null;
+
+      const vendasPorId = new Map(
+        vendas.map((venda) => [String(venda.id), venda]),
+      );
+
+      const itensExistentes = await buscarItensVenda(
+        pb,
+        vendas.map((venda) => venda.id),
+      );
+
+      const itemEncontrado = itensExistentes.find(
+        (item) =>
+          item.fisico === false &&
+          String(item[RELACAO_LIVRO_ITEM]) === String(livroId),
+      );
+
+      if (!itemEncontrado) return null;
+
+      const venda = vendasPorId.get(String(itemEncontrado[RELACAO_VENDA]));
+
+      return venda?.status_pagamento || null;
+    } catch (erro) {
+      marcarErro(erro);
+    }
+  }
+
+  static async validarLivrosDigitaisDuplicados(usuarioId, livrosDigitais) {
+    const pb = await criarClienteModel();
+
+    try {
+      const vendasExistentes = await pb.collection(COLECAO_VENDAS).getFullList({
+        filter: pb.filter(
+          `${RELACAO_PERFIL} = {:usuarioId} && (status_pagamento = 'Pendente' || status_pagamento = 'Pago')`,
+          { usuarioId },
+        ),
+        fields: "id",
+      });
+
+      if (vendasExistentes.length === 0) return;
+
+      const itensExistentes = await buscarItensVenda(
+        pb,
+        vendasExistentes.map((venda) => venda.id),
+      );
+
+      const livrosJaAdquiridos = new Set(
+        itensExistentes
+          .filter((item) => item.fisico === false)
+          .map((item) => String(item[RELACAO_LIVRO_ITEM])),
+      );
+
+      const livroDuplicado = livrosDigitais.find((livroId) =>
+        livrosJaAdquiridos.has(livroId),
+      );
+
+      if (livroDuplicado) {
+        const erro = new Error(
+          "Você já possui um pedido pendente ou uma compra confirmada deste livro digital.",
+        );
+
+        erro.statusCode = 409;
+        throw erro;
+      }
+    } catch (erro) {
+      if (erro.statusCode === 409) throw erro;
+
+      marcarErro(erro);
+    }
+  }
+
   static async buscarLivroById(id) {
     const pb = await criarClienteModel();
 
@@ -497,6 +580,56 @@ export class LojaModel {
   }
   static async realizarVenda(dadosVenda, itensVenda) {
     const pb = await criarClienteModel();
+
+    const usuarioId = dadosVenda[RELACAO_PERFIL];
+
+    const livrosDigitais = itensVenda
+      .filter((item) => item.fisico === false)
+      .map((item) => String(item[RELACAO_LIVRO_ITEM]));
+
+    if (livrosDigitais.length > 0) {
+      try {
+        const vendasExistentes = await pb
+          .collection(COLECAO_VENDAS)
+          .getFullList({
+            filter: pb.filter(
+              `${RELACAO_PERFIL} = {:usuarioId} && (status_pagamento = 'Pendente' || status_pagamento = 'Pago')`,
+              { usuarioId },
+            ),
+            fields: "id,status_pagamento",
+          });
+
+        if (vendasExistentes.length > 0) {
+          const itensExistentes = await buscarItensVenda(
+            pb,
+            vendasExistentes.map((venda) => venda.id),
+          );
+
+          const livrosJaAdquiridos = new Set(
+            itensExistentes
+              .filter((item) => item.fisico === false)
+              .map((item) => String(item[RELACAO_LIVRO_ITEM])),
+          );
+
+          const livroDuplicado = livrosDigitais.find((livroId) =>
+            livrosJaAdquiridos.has(livroId),
+          );
+
+          if (livroDuplicado) {
+            const error = new Error(
+              "Você já possui um pedido pendente ou uma compra confirmada deste livro digital.",
+            );
+
+            error.statusCode = 409;
+            throw error;
+          }
+        }
+      } catch (error) {
+        if (error.statusCode) throw error;
+        marcarErro(error);
+      }
+    }
+
     const dados = {
       ...dadosVenda,
       forma_pagamento: dadosVenda.forma_pagamento || "",
@@ -509,6 +642,7 @@ export class LojaModel {
     } catch (error) {
       marcarErro(error);
     }
+
     const itensCriados = [];
 
     try {
@@ -1147,9 +1281,9 @@ export class LojaModel {
           pass: process.env.SMTP_PASS,
         },
         family: 4,
-        connectionTimeout: 5000,
-        greetingTimeout: 5000,
-        socketTimeout: 10000,
+        connectionTimeout: 30000,
+        greetingTimeout: 30000,
+        socketTimeout: 60000,
       });
 
       const resultado = await transporte.sendMail({

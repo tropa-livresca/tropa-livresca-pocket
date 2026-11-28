@@ -153,9 +153,9 @@
 .botaoReenviar {
   border: none;
   border-radius: 0.5rem;
-     background: #fff8d7;
-    color: #67170c;
-    border: 1px solid #e2c77c;
+  background: #fff8d7;
+  color: #67170c;
+  border: 1px solid #e2c77c;
   cursor: pointer;
   transition: 0.3s;
 }
@@ -167,21 +167,21 @@
 .botaoBuscar:hover,
 .botaoReenviar:hover:not(:disabled) {
   background-color: #ffbb33;
-  color:#ede6b3
+  color: #ede6b3;
 }
 
-.btndvd{
+.btndvd {
   border: none;
   border-radius: 0.5rem;
   background-color: #67170c;
   color: #ede6b3;
   cursor: pointer;
   transition: 0.3s;
-    padding: 0.65rem 1rem;
-    margin-top: 0.5rem;
+  padding: 0.65rem 1rem;
+  margin-top: 0.5rem;
 }
 
-.btndvd:hover{
+.btndvd:hover {
   background-color: #ffbb33;
 }
 .filtros {
