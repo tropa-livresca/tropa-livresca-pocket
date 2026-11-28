@@ -148,10 +148,11 @@ export default function Pagamento() {
 
           <div className={styles.cabecalhoProdutos}>
             <span>Produto</span>
+            <span>Tipo</span>
             <span>Preço</span>
             <span>Frete</span>
             <span>Quantidade</span>
-            <span>Total</span>
+            <span>Subtotal</span>
           </div>
 
           {produtos.map((item, index) => {
@@ -175,12 +176,19 @@ export default function Pagamento() {
 
                   <div className={styles.infoProduto}>
                     <strong>{item.titulo}</strong>
-                    <span>
-                      {item.autor ||
-                        (item.tipo === "Físico" ? "Livro físico" : "E-book")}
-                    </span>
+                    <span>{item.autor || "Autor não informado"}</span>
                   </div>
                 </div>
+
+                <span
+                  className={`${styles.tipoLivro} ${
+                    item.tipo === "Físico"
+                      ? styles.tipoFisico
+                      : styles.tipoDigital
+                  }`}
+                >
+                  {item.tipo}
+                </span>
 
                 <span className={styles.numero}>
                   {formatarPreco(item.preco)}
