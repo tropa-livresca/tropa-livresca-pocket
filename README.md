@@ -1,95 +1,45 @@
 # Tropa Livresca
 
-Aplicação web de uma editora fictícia, desenvolvida como um monorepo que reúne frontend, backend, testes, banco de dados, documentação e arquivos para geração de uma versão portátil para Windows.
+Aplicação web de uma editora fictícia, desenvolvida como um monorepo que reúne frontend, backend, banco de dados, documentação e arquivos para geração de uma versão portátil para Windows.
 
 ## Estrutura do projeto
 
 ```text
-tropa-livresca/
+tropa-livresca-pocket/
 ├── backend/
 │   ├── src/
 │   │   ├── api/
 │   │   │   ├── admin/
-│   │   │   │   ├── livros/
-│   │   │   │   ├── loja/
-│   │   │   │   ├── movimentacoes/
-│   │   │   │   ├── revisao/
-│   │   │   │   └── usuarios/
 │   │   │   ├── clients/
-│   │   │   │   ├── autopublicacao/
-│   │   │   │   ├── autores/
-│   │   │   │   ├── avaliacoes/
-│   │   │   │   ├── enderecos/
-│   │   │   │   ├── livro/
-│   │   │   │   ├── loja/
-│   │   │   │   ├── movimentacoes/
-│   │   │   │   ├── perfil/
-│   │   │   │   └── suporte/
 │   │   │   └── common/
-│   │   │       ├── auth/
-│   │   │       ├── config/
-│   │   │       ├── middlewares/
-│   │   │       ├── models/
-│   │   │       └── utils/
 │   │   ├── api.js
 │   │   └── portable.js
-│   ├── build/
-│   │   └── backend.cjs
-│   ├── tests/
-│   │   ├── fixtures/
-│   │   ├── helpers/
-│   │   ├── integration/
-│   │   │   └── routes/
-│   │   ├── mocks/
-│   │   └── setup/
-│   ├── .env
 │   └── package.json
+│
 ├── frontend/
 │   ├── public/
-│   ├── src/
-│   │   ├── admin/
-│   │   │   ├── components/
-│   │   │   ├── features/
-│   │   │   └── hooks/
-│   │   ├── clients/
-│   │   │   ├── components/
-│   │   │   ├── context/
-│   │   │   ├── features/
-│   │   │   └── hooks/
-│   │   ├── common/
-│   │   │   ├── components/
-│   │   │   ├── config/
-│   │   │   ├── context/
-│   │   │   ├── features/
-│   │   │   ├── hooks/
-│   │   │   ├── images/
-│   │   │   ├── lib/
-│   │   │   ├── routes/
-│   │   │   └── services/
-│   │   ├── App.jsx
-│   │   ├── index.css
-│   │   └── main.jsx
-│   └── dist/
-├── pocketbase/
-│   ├── pocketbase.exe
-│   ├── pb_data/
-│   ├── pb_hooks/
-│   └── pb_migrations/
+│   └── src/
+│       ├── admin/
+│       ├── clients/
+│       ├── common/
+│       ├── App.jsx
+│       ├── index.css
+│       └── main.jsx
+│
 ├── docs/
 │   ├── api/
+│   ├── backend-pocketbase/
 │   ├── database/
 │   ├── diagramas/
 │   ├── funcionalidades/
 │   ├── arquitetura.md
 │   ├── autenticacao.md
 │   ├── deploy.md
-|   ├── portabilidade.md
+│   ├── portabilidade.md
 │   └── instalacao.md
+│
 ├── TropaLivresca.ico
-├── iniciar.bat
-├── encerrar.bat
-├── TropaLivresca.exe
-├── Backend.exe
+├── TropaLivresca.bat
 ├── package.json
 ├── package-lock.json
 ├── CONTRIBUTING
@@ -106,13 +56,11 @@ _Observação: os arquivos e diretórios de compilação e distribuição são g
 - **Autenticação:** PocketBase e JWT para autenticação administrativa.
 - **Armazenamento:** sistema de arquivos gerenciado pelo PocketBase.
 - **Envio de e-mails:** Nodemailer.
-- **Testes:** estrutura de testes unitários e de integração.
 
 ## Aplicação
 
 - **`backend/src/api`:** reúne os endpoints da API, organizados por contexto, como administração, clientes e funcionalidades compartilhadas.
 - **`backend/src/portable.js`:** prepara a inicialização do backend na versão empacotada.
-- **`backend/tests`:** agrupa os testes, com diretórios para fixtures, helpers, integração, mocks e configurações.
 - **`frontend/src`:** contém as interfaces da aplicação, organizadas entre as áreas administrativa, de clientes e componentes comuns.
 - **`frontend/dist`:** armazena os arquivos estáticos gerados pela compilação do frontend.
 - **`pocketbase`:** contém o executável, os dados persistidos, os hooks e as migrações do banco de dados.

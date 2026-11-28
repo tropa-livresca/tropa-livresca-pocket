@@ -36,13 +36,13 @@ Quando um usuário autenticado é criado:
 
 ## Mapeamento das funções Supabase
 
-| Função anterior | Equivalente PocketBase |
-| --- | --- |
-| `handle_new_user` | Hook `onRecordAfterCreateSuccess` |
-| `handle_user_email_sync` | Atualização do perfil pelo fluxo da aplicação ou novo hook |
-| `alterar_senha_adm` | Senha da collection ou regra de aplicação |
-| `check_user_exists` | API REST de autenticação ou consulta de collection |
-| `gerenciar_endereco_principal_automatico` | Hook de endereço ou validação no backend/frontend |
+| Função anterior                           | Equivalente PocketBase                                     |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| `handle_new_user`                         | Hook `onRecordAfterCreateSuccess`                          |
+| `handle_user_email_sync`                  | Atualização do perfil pelo fluxo da aplicação ou novo hook |
+| `alterar_senha_adm`                       | Senha da collection ou regra de aplicação                  |
+| `check_user_exists`                       | API REST de autenticação ou consulta de collection         |
+| `gerenciar_endereco_principal_automatico` | Hook de endereço ou validação no backend/frontend          |
 
 As funções anteriores não são executadas automaticamente após a migração do schema.
 
