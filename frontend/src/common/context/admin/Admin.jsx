@@ -58,22 +58,26 @@ export const AdminProvider = ({ children }) => {
         body: JSON.stringify({ email, senha }),
       });
 
-      const text = await res.text();
-      const data = text ? JSON.parse(text) : {};
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
         console.error(
-          `Falha na autenticação (${res.status}):`,
+          `Falha na autenticação administrativa (${res.status}):`,
           data.error || res.statusText,
         );
-        return data.error || "Erro ao fazer login administrativo";
+
+        if (res.status === 400 || res.status === 401) {
+          return "E-mail ou senha inválidos";
+        }
+
+        return data.error || "Erro ao fazer login administrativo.";
       }
 
       setUser(data.user);
       return null;
     } catch (err) {
       console.error("Erro de rede no método signin administrativo:", err);
-      return "Erro de conexão com o servidor.";
+      return "Não foi possível conectar ao servidor.";
     }
   };
 

@@ -91,22 +91,26 @@ export const AuthProvider = ({ children }) => {
         body: JSON.stringify({ email, password }),
       });
 
-      const text = await res.text();
-      const data = text ? JSON.parse(text) : {};
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
         console.error(
           `Falha na autenticação (${res.status}):`,
           data.error || res.statusText,
         );
-        return data.error || "Erro ao fazer login";
+
+        if (res.status === 400 || res.status === 401) {
+          return "E-mail ou senha inválidos";
+        }
+
+        return data.error || "Erro ao fazer login.";
       }
 
       setUser(data.user);
       return null;
     } catch (err) {
       console.error("Erro de rede no método signin:", err);
-      return "E-mail ou senha incorretos.";
+      return "Não foi possível conectar ao servidor.";
     }
   };
 
