@@ -33,6 +33,7 @@ tropa-livresca-pocket/
 │   ├── funcionalidades.md
 │   ├── arquitetura.md
 │   ├── deploy.md
+│   ├── melhoriasPossiveis.md
 │   ├── portabilidade.md
 │   └── instalacao.md
 │
