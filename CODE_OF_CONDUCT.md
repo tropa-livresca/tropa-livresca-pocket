@@ -19,7 +19,7 @@ Exemplos de comportamentos que contribuem para um ambiente positivo em nossa com
 Exemplos de comportamentos inaceitáveis incluem:
 
 - Utilizar linguagem ou imagens de caráter sexualizado, bem como realizar investidas ou demonstrações de interesse sexual de qualquer natureza.
-- Praticar provocações deliberadas (*trolling*), fazer comentários ofensivos ou depreciativos e realizar ataques pessoais ou políticos.
+- Praticar provocações deliberadas (_trolling_), fazer comentários ofensivos ou depreciativos e realizar ataques pessoais ou políticos.
 - Praticar assédio em ambientes públicos ou privados.
 - Divulgar informações privadas de outras pessoas, como endereço residencial ou endereço de e-mail, sem autorização expressa.
 - Adotar outras condutas que possam ser razoavelmente consideradas inadequadas em um ambiente profissional.

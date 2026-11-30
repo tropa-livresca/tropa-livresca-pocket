@@ -147,10 +147,10 @@ Armazena os dados gerais das vendas realizadas na plataforma, incluindo informa�
 | -------------------- | ------------- | -------------: | -------: | ------------------ | -------------------------------------------------: | ----------------------------------------------- |
 | `id`                 | `varchar(15)` |            Não |      Não | Não                |                                                Sim | Identificador único da venda.                   |
 | `data`               | `date`        |            Não |      Não | Não                |                                                Não | Data da venda.                                  |
-| `total`              | `decimal`     |            Não |      Não | Não                |                              Valor total da venda. | Valor Total da Venda
-| `status_pagamento`   | `text`        |            Não |      Não | Não                |                    Situação do pagamento da venda. | Status do Pagamento
-| `endereco_entrega`   | `json`        |            Não |      Sim | Não                | Dados do endereço de entrega registrados na venda. | Endereço de Entrega
-| `status_entrega`     | `text`        |            Não |      Não | Não                |                      Situação da entrega da venda. | Status da Entrega
+| `total`              | `decimal`     |            Não |      Não | Não                |                              Valor total da venda. | Valor Total da Venda                            |
+| `status_pagamento`   | `text`        |            Não |      Não | Não                |                    Situação do pagamento da venda. | Status do Pagamento                             |
+| `endereco_entrega`   | `json`        |            Não |      Sim | Não                | Dados do endereço de entrega registrados na venda. | Endereço de Entrega                             |
+| `status_entrega`     | `text`        |            Não |      Não | Não                |                      Situação da entrega da venda. | Status da Entrega                               |
 | `fk_user_profile_id` | `varchar(15)` |            Não |      Sim | `users_profile.id` |                                                Não | Identifica o usuário associado à venda.         |
 | `forma_pagamento`    | `text`        |            Não |      Sim | Não                |                                                Não | Forma de pagamento escolhida para a venda.      |
 | `modalidade_entrega` | `text`        |            Não |      Sim | Não                |                                                Não | Modalidade de entrega selecionada para a venda. |

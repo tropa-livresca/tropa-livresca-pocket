@@ -1,4 +1,5 @@
 # TROPA LIVRESCA
+
 ## Manual do Usuário e do Administrador
 
 **Guia de navegação, leitura, compras, autopublicação e gestão administrativa**
