@@ -110,10 +110,14 @@
   border: 2px solid #67170c !important;
 }
 
-.input::placeholder,
-.input1::placeholder {
+.input::placeholder {
   color: var(--cor-texto-muted) !important;
   font-family: "Jacques Francois", serif !important;
+}
+
+.input1::placeholder {
+  color: var(--cor-texto-muted) !important;
+  font-family: none !important;
 }
 
 .legend {

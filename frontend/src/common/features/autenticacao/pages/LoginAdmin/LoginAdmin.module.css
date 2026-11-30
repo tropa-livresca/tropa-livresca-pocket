@@ -83,10 +83,18 @@
   margin-bottom: 0;
   margin-top: 1.3rem;
 }
-
 .errinho p:not(.button p) {
   margin-bottom: 0;
-  color: #67170c;
+  color: red;
+  border: 1px solid red;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  width: 90%;
+  margin: 0 auto;
+}
+
+.errinho {
+  margin-top: 1.7rem;
 }
 
 .errorText {
@@ -123,7 +131,7 @@
 
 .voltar {
   position: absolute;
-  top: 22%;
+  top: 8.2rem;
   left: 5%;
   width: 3.3rem;
   height: 2.8rem;

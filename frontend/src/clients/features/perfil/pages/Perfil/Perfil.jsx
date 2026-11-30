@@ -63,17 +63,26 @@ export default function Perfil() {
   }
 
   const aplicarMascaraTelefone = (valor) => {
-    const numeros = valor.replace(/\D/g, "").slice(0, 11);
+    if (!valor) return "";
 
-    if (numeros.length <= 2) {
-      return numeros.replace(/^(\d{0,2})/, "($1");
+    // Remove tudo que não for dígito
+    let numeros = valor.replace(/\D/g, "");
+
+    // Limita a 11 dígitos (DDD + 9 dígitos)
+    numeros = numeros.slice(0, 11);
+
+    // Aplica a formatação de acordo com a quantidade de números
+    if (numeros.length <= 10) {
+      // Formato fixo: (11) 1234-5678
+      return numeros
+        .replace(/(\d{2})(\d)/, "($1) $2")
+        .replace(/(\d{4})(\d)/, "$1-$2");
+    } else {
+      // Formato celular: (11) 91234-5678
+      return numeros
+        .replace(/(\d{2})(\d)/, "($1) $2")
+        .replace(/(\d{5})(\d)/, "$1-$2");
     }
-
-    if (numeros.length <= 7) {
-      return numeros.replace(/^(\d{2})(\d{0,5})/, "($1) $2");
-    }
-
-    return numeros.replace(/^(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3");
   };
 
   const handleSubmit = (e) => {
@@ -188,10 +197,11 @@ export default function Perfil() {
                     placeholder="Inserir telefone"
                     value={telefone}
                     disabled={!editando}
+                    maxLength={15}
                     className={styles.inputmodificado}
                     id={styles.telefone}
                     handleOnChange={(e) =>
-                      aplicarMascaraTelefone(setTelefone(e.target.value))
+                      setTelefone(aplicarMascaraTelefone(e.target.value))
                     }
                   />
                 </div>

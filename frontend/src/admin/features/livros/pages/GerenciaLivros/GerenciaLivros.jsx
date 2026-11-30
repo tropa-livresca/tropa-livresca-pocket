@@ -428,12 +428,14 @@ export default function GerenciaLivros() {
         )}
 
         {!carregando && totalPages > 1 && (
-          <Paginacao
-            totalPaginas={totalPages}
-            totalItems={count}
-            paginaAtual={paginaAtual}
-            onMudarPagina={setPaginaAtual}
-          />
+          <div className={styles.paginacao}>
+            <Paginacao
+              totalPaginas={totalPages}
+              totalItems={count}
+              paginaAtual={paginaAtual}
+              onMudarPagina={setPaginaAtual}
+            />
+          </div>
         )}
       </div>
       {popup && (

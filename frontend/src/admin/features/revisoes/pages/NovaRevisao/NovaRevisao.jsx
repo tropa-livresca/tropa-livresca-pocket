@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { FaFilePdf } from "react-icons/fa";
 import { useRevisao } from "../../hooks/useRevisao.js";
 import { useLivros } from "../../../livros/hooks/useLivros.js";
@@ -11,6 +11,7 @@ import styles from "./NovaRevisao.module.css";
 export default function NovaRevisao() {
   const { id } = useParams();
   const inputRef = useRef(null);
+  const navigate = useNavigate();
 
   const [arquivoSelecionado, setArquivoSelecionado] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -108,6 +109,8 @@ export default function NovaRevisao() {
         tipo: "sucesso",
         mensagem: mensagens[status] || "Revisão salva com sucesso.",
       });
+
+      navigate("/admin/livros/revisoes");
     } catch (err) {
       console.error("Erro ao salvar revisão:", err);
 

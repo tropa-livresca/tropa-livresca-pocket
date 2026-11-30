@@ -113,6 +113,27 @@ export default function PagamentoCartao() {
     );
   }
 
+  const aplicarMascaraCartao = (valor) => {
+    if (!valor) return "";
+    return valor
+      .replace(/\D/g, "")
+      .slice(0, 16)
+      .replace(/(\d{4})(?=\d)/g, "$1 ");
+  };
+
+  const aplicarMascaraValidade = (valor) => {
+    if (!valor) return "";
+    return valor
+      .replace(/\D/g, "")
+      .slice(0, 4)
+      .replace(/(\d{2})(\d)/, "$1/$2");
+  };
+
+  const aplicarMascaraCVV = (valor) => {
+    if (!valor) return "";
+    return valor.replace(/\D/g, "").slice(0, 4);
+  };
+
   return (
     <main className={styles.container}>
       <div className={styles.topo}>
@@ -188,8 +209,11 @@ export default function PagamentoCartao() {
               placeholder="0000 0000 0000 0000"
               autoComplete="cc-number"
               inputMode="numeric"
+              maxLength={19}
               value={numeroCartao}
-              onChange={(e) => setNumeroCartao(e.target.value)}
+              onChange={(e) =>
+                setNumeroCartao(aplicarMascaraCartao(e.target.value))
+              }
               disabled={carregando}
             />
           </label>
@@ -213,8 +237,13 @@ export default function PagamentoCartao() {
                 type="text"
                 placeholder="MM/AA"
                 autoComplete="cc-exp"
+                inputMode="numeric"
+                maxLength={5}
+                className={styles.dvdballs}
                 value={validade}
-                onChange={(e) => setValidade(e.target.value)}
+                onChange={(e) =>
+                  setValidade(aplicarMascaraValidade(e.target.value))
+                }
                 disabled={carregando}
               />
             </label>
@@ -222,13 +251,14 @@ export default function PagamentoCartao() {
             <label>
               CVV
               <input
-                type="password"
+                type="text"
                 className={styles.numero2}
-                placeholder="123"
+                placeholder="Ex: 123 ou 1234"
                 autoComplete="cc-csc"
                 inputMode="numeric"
+                maxLength={4}
                 value={cvv}
-                onChange={(e) => setCvv(e.target.value)}
+                onChange={(e) => setCvv(aplicarMascaraCVV(e.target.value))}
                 disabled={carregando}
               />
             </label>

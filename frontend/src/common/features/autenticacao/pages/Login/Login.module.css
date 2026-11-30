@@ -108,7 +108,16 @@ a {
 
 .errinho p:not(.button p) {
   margin-bottom: 0;
-  color: #67170c;
+  color: red;
+  border: 1px solid red;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  width: 90%;
+  margin: 0 auto;
+}
+
+.errinho {
+  margin-top: 2rem;
 }
 
 .inputSenha {

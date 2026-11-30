@@ -401,7 +401,7 @@
 .paginacaoContainer {
   display: flex;
   justify-content: center;
-  margin-top: 2.5rem;
+  margin-top: 3rem;
 }
 
 @media (max-width: 1200px) {

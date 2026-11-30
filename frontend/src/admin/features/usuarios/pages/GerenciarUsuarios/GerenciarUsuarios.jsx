@@ -269,12 +269,14 @@ export default function GerenciarUsuarios() {
         )}
 
         {!carregando && meta && meta.totalPages > 1 && (
-          <Paginacao
-            totalPaginas={meta.totalPages}
-            totalItems={meta.totalItems}
-            paginaAtual={paginaAtual}
-            onMudarPagina={setPaginaAtual}
-          />
+          <div className={styles.paginacao}>
+            <Paginacao
+              totalPaginas={meta.totalPages}
+              totalItems={meta.totalItems}
+              paginaAtual={paginaAtual}
+              onMudarPagina={setPaginaAtual}
+            />
+          </div>
         )}
       </div>
     </main>

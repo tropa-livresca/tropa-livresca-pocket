@@ -93,9 +93,11 @@ export default function LoginAdmin() {
               disabled={loading}
             />
 
-            <div className={styles.errinho}>
-              {error && <p className={styles.errorText}>{error}</p>}
-            </div>
+            {error.length > 0 && (
+              <div className={styles.errinho}>
+                <p>{error}</p>
+              </div>
+            )}
 
             <div className={styles.informacoes}>
               <div className={styles.para}>
