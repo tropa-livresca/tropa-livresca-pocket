@@ -248,7 +248,7 @@ export class AuthController {
     try {
       const { email, senha } = req.body;
 
-      const resultado = await AuthService.signinAdm(email, senha);
+      const resultado = await AuthService.signinAdmin(email, senha);
 
       res.cookie("admin-token", resultado.token, AuthController.COOKIE_OPTIONS);
 

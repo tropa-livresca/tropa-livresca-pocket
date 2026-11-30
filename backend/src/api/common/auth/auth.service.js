@@ -7,11 +7,35 @@ const erroValidacao = (mensagem, statusCode = 400) => {
   return error;
 };
 
-export class AuthService {
-  static async signinAdm(email, senha) {
-    const resultado = await AuthModel.signinAdmin(email, senha);
+const erroCredenciaisInvalidas = (error) => {
+  const statusCode = error.statusCode || error.status || error.response?.status;
 
-    const { userId, user } = resultado.data;
+  if (statusCode === 401 || statusCode === 400) {
+    throw erroValidacao("Usuário ou senha inválidos", 401);
+  }
+
+  error.statusCode = error.statusCode || statusCode || 500;
+  throw error;
+};
+export class AuthService {
+  static async signinAdmin(email, senhaAdmin) {
+    if (!email || !senhaAdmin) {
+      throw erroValidacao("E-mail e senha são obrigatórios.");
+    }
+
+    const resultado = await AuthModel.signinAdmin(email, senhaAdmin);
+
+    if (resultado.error) {
+      erroCredenciaisInvalidas(resultado.error);
+    }
+
+    const authData = resultado.data;
+
+    const primeiroAcesso = await AuthModel.conferirPrimeiroAcesso(
+      authData.userId,
+    );
+
+    const { userId, user } = authData;
 
     const token = jwt.sign(
       {
@@ -29,7 +53,7 @@ export class AuthService {
     return {
       token,
       user,
-      primeiroAcesso: user.primeiro_acesso,
+      primeiroAcesso,
     };
   }
 
@@ -96,34 +120,8 @@ export class AuthService {
     try {
       return await AuthModel.signin(email, password);
     } catch (error) {
-      error.statusCode = error.statusCode || error.status || 400;
-      throw error;
+      erroCredenciaisInvalidas(error);
     }
-  }
-
-  static async signinAdmin(email, senhaAdmin) {
-    if (!email || !senhaAdmin) {
-      throw erroValidacao("E-mail e senha são obrigatórios.");
-    }
-
-    const { data: authData, error } = await AuthModel.signinAdmin(
-      email,
-      senhaAdmin,
-    );
-
-    if (error) {
-      throw error;
-    }
-
-    const primeiroAcesso = await AuthModel.conferirPrimeiroAcesso(
-      authData.userId,
-    );
-
-    return {
-      data: authData,
-      user: authData.user,
-      primeiroAcesso,
-    };
   }
 
   static async alterarSenhaAdm(userId, novaSenha) {

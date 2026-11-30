@@ -12,6 +12,7 @@ set "ROOT=%~dp0"
 
 set "PB_EXE=%ROOT%pocketbase\pocketbase.exe"
 set "PB_DATA=%ROOT%pocketbase\pb_data"
+set "PB_MIGRATIONS=%ROOT%pocketbase\pb_migrations"
 
 set "BACKEND_EXE=%ROOT%backend\build\Backend.exe"
 set "BACKEND_ENV=%ROOT%backend\.env"
@@ -37,10 +38,7 @@ if not exist "%PB_EXE%" (
     goto :ERRO
 )
 
-if not exist "%PB_DATA%\data.db" (
-    echo ERRO: Banco de dados nao encontrado.
-    goto :ERRO
-)
+REM Nao exige data.db: o PocketBase pode cria-lo.
 
 if not exist "%BACKEND_EXE%" (
     echo ERRO: Backend.exe nao encontrado.
@@ -61,12 +59,24 @@ echo ==========================================
 echo            TROPA LIVRESCA
 echo ==========================================
 echo.
-echo Iniciando banco de dados...
+
+echo Verificando migrations...
+
+if exist "%PB_MIGRATIONS%\*.js" (
+    echo Migrations encontradas.
+    echo As migrations pendentes serao aplicadas.
+) else (
+    echo Nenhuma migration encontrada.
+    echo O banco sera iniciado normalmente.
+)
+
 echo.
+echo Iniciando banco de dados...
 
 start "Tropa Livresca - PocketBase" /B "%PB_EXE%" serve --http=127.0.0.1:8090 --dir="%PB_DATA%"
 
 REM Aguarda o PocketBase responder
+
 powershell -NoProfile -Command "$limite=(Get-Date).AddSeconds(30); do { try { $r=Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8090/api/health' -TimeoutSec 2; if ($r.StatusCode -eq 200) { exit 0 } } catch {}; Start-Sleep -Milliseconds 500 } while ((Get-Date) -lt $limite); exit 1"
 
 if errorlevel 1 (
@@ -79,9 +89,11 @@ echo.
 echo Iniciando aplicacao...
 
 REM Inicia o backend
+
 start "Tropa Livresca - Backend" /B "%BACKEND_EXE%"
 
 REM Aguarda o backend responder
+
 powershell -NoProfile -Command "$limite=(Get-Date).AddSeconds(30); do { try { $r=Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:3000' -TimeoutSec 2; if ($r.StatusCode -ge 200 -and $r.StatusCode -lt 500) { exit 0 } } catch {}; Start-Sleep -Milliseconds 500 } while ((Get-Date) -lt $limite); exit 1"
 
 if errorlevel 1 (
@@ -101,6 +113,7 @@ echo A TROPA LIVRESCA ESTA EM EXECUCAO.
 echo.
 echo Pressione qualquer tecla para encerrar.
 echo ==========================================
+
 pause >nul
 
 REM ==================================================
@@ -120,6 +133,7 @@ endlocal
 exit /b 0
 
 :ERRO
+
 echo.
 echo Nao foi possivel iniciar a Tropa Livresca.
 pause
