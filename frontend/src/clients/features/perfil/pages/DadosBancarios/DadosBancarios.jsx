@@ -132,6 +132,36 @@ export default function DadosBancarios() {
   if (carregando) {
     return <Carregando />;
   }
+  const aplicarMascaraCPF = (valor) => {
+    if (!valor) return "";
+
+    return valor
+      .replace(/\D/g, "") // Remove tudo que não for número
+      .slice(0, 11) // Limita a 11 dígitos
+      .replace(/(\d{3})(\d)/, "$1.$2") // Coloca o primeiro ponto
+      .replace(/(\d{3})(\d)/, "$1.$2") // Coloca o segundo ponto
+      .replace(/(\d{3})(\d{1,2})$/, "$1-$2"); // Coloca o traço antes dos 2 últimos dígitos
+  };
+
+  const aplicarMascaraAgencia = (valor) => {
+    if (!valor) return "";
+
+    return valor
+      .replace(/[^0-9xX]/g, "")
+      .toUpperCase()
+      .slice(0, 5)
+      .replace(/^(\d{4})([0-9X])$/, "$1-$2");
+  };
+
+  const aplicarMascaraConta = (valor) => {
+    if (!valor) return "";
+
+    return valor
+      .replace(/[^0-9xX]/g, "")
+      .toUpperCase()
+      .slice(0, 12)
+      .replace(/^(.+)([0-9X])$/, "$1-$2");
+  };
 
   return (
     <main>
@@ -171,7 +201,13 @@ export default function DadosBancarios() {
             id="CPF"
             name="CPF"
             value={dadosFormulario.CPF}
-            onChange={handleChange}
+            onChange={(e) =>
+              setDadosFormulario({
+                ...dadosFormulario,
+                CPF: aplicarMascaraCPF(e.target.value),
+              })
+            }
+            maxLength={14}
             className={styles.input1}
             placeholder="Insira seu CPF"
             required
@@ -210,9 +246,15 @@ export default function DadosBancarios() {
             id="numero_agencia"
             name="numero_agencia"
             value={dadosFormulario.numero_agencia}
-            onChange={handleChange}
+            onChange={(e) =>
+              setDadosFormulario({
+                ...dadosFormulario,
+                numero_agencia: aplicarMascaraAgencia(e.target.value),
+              })
+            }
+            maxLength={6}
             className={styles.input1}
-            placeholder="Insira o número da sua agência"
+            placeholder="Ex: 1234 ou 1234-5"
             required
           />
 
@@ -223,9 +265,15 @@ export default function DadosBancarios() {
             id="numero_conta"
             name="numero_conta"
             value={dadosFormulario.numero_conta}
-            onChange={handleChange}
+            onChange={(e) =>
+              setDadosFormulario({
+                ...dadosFormulario,
+                numero_conta: aplicarMascaraConta(e.target.value),
+              })
+            }
+            maxLength={13}
             className={styles.input1}
-            placeholder="Insira o número da sua conta"
+            placeholder="Ex: 123456-7"
             required
           />
 

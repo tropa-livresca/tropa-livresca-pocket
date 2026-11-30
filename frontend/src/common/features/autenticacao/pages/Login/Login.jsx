@@ -75,9 +75,11 @@ export default function Login() {
 
             <BotaoGoogle />
 
-            <div className={styles.errinho}>
-              {error.length > 0 && <p>{error}</p>}
-            </div>
+            {error.length > 0 && (
+              <div className={styles.errinho}>
+                <p>{error}</p>
+              </div>
+            )}
 
             <p>
               <Link to="/auth/esqueceu-senha">Esqueceu a senha?</Link>

@@ -340,7 +340,7 @@ export const useRevisao = () => {
           return resultadoEstado;
         }
 
-        navigate("/livros/revisoes");
+        navigate("/admin/livros/revisoes");
         return revisao;
       } catch (err) {
         const mensagem = revisaoSalva
@@ -425,7 +425,7 @@ export const useRevisao = () => {
           return resultadoEstado;
         }
 
-        navigate("/livros/revisoes");
+        navigate("/admin/livros/revisoes");
         return revisao;
       } catch (err) {
         const mensagem = revisaoSalva

@@ -20,6 +20,10 @@
   font-weight: 600;
 }
 
+.dvdballs {
+  font-family: none;
+}
+
 .voltar:hover {
   text-decoration: underline;
 }
