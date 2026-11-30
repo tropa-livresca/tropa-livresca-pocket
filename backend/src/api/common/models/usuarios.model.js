@@ -1,4 +1,3 @@
-/* eslint-disable no-useless-assignment */
 import { LIVRO_ESTADO } from "../config/livro-estados.js";
 import { randomInt } from "node:crypto";
 import { gerarSenha } from "../utils/senha.util.js";
@@ -322,10 +321,7 @@ export class UsuariosModel {
       throw error;
     }
 
-    let resultadoEmail = {
-      enviado: false,
-      motivo: "FALHA_ENVIO",
-    };
+    let resultadoEmail;
 
     try {
       resultadoEmail = await this.enviarEmail({
