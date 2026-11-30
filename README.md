@@ -30,13 +30,14 @@ tropa-livresca-pocket/
 │   ├── api/
 │   ├── backend-pocketbase/
 │   ├── diagramas/
+│   ├── manualUsuario/
 │   ├── funcionalidades.md
 │   ├── arquitetura.md
 │   ├── deploy.md
 │   ├── melhoriasPossiveis.md
 │   ├── portabilidade.md
-│   └── instalacao.md
-│
+│   ├── instalacao.md
+│   └── TCC - TropaLivresca.docx
 ├── TropaLivresca.ico
 ├── TropaLivresca.bat
 ├── package.json
