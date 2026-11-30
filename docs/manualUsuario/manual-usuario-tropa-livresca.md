@@ -547,7 +547,7 @@ Exclusivo para o Administrador Master, o módulo Gerenciar Usuários permite con
 ![Tela Visualizar Usuários](images/41_visualizar-usuario.jpg)
 
 *Figura 42 — Tela Visualizar Usuários. Arquivo: `images/41_visualizar-usuario.jpg`.*
-Clicando em Visualizar Usuários, o Administrador Master pode conferir as principais informações relativas ao usuário. Se o tipo de conta for cliente, pode-se <!-- trecho incompleto no documento original -->
+Clicando em Visualizar Usuários, o Administrador Master pode conferir as principais informações relativas ao usuário. Se o tipo de conta for Cliente, pode-se promover a administrador, do contrário, remover os privilégios de Administrador.
 
 ## 6.4. Gerenciamento de Livros e Revisões
 
