@@ -31,10 +31,8 @@ export class SuporteModel {
         socketTimeout: 10000,
       });
 
-      // Verifica a disponibilidade do servidor SMTP.
       await transporter.verify();
 
-      // Envia o e-mail.
       return await transporter.sendMail(dadosMail);
     } catch (error) {
       const erroConexao = [

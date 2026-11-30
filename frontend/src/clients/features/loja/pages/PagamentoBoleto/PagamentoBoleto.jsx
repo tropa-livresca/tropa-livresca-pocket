@@ -118,7 +118,6 @@ export default function PagamentoBoleto() {
         pdf.text(linhas, x + 2, y + 10);
       }
 
-      // Cabeçalho com identificação visual do documento.
       pdf.setFillColor(245, 247, 250);
       pdf.rect(0, 0, largura, 32, "F");
 
@@ -149,7 +148,6 @@ export default function PagamentoBoleto() {
         align: "right",
       });
 
-      // Beneficiário e identificação.
       let y = 38;
 
       caixa(margem, y, 112, 16, "Beneficiário", "Tropa Livresca", {
@@ -162,7 +160,6 @@ export default function PagamentoBoleto() {
 
       y += 18;
 
-      // Data de emissão, vencimento e valor total.
       const espacamento = 2;
       const w1 = 42;
       const w2 = 42;
@@ -202,7 +199,6 @@ export default function PagamentoBoleto() {
         { negrito: true },
       );
 
-      // Discriminação da compra.
       y += 22;
       pdf.setTextColor(35, 48, 65);
       pdf.setFont("helvetica", "bold");
@@ -232,7 +228,6 @@ export default function PagamentoBoleto() {
         y + 18,
       );
 
-      // Instruções de uso.
       y += 27;
       pdf.setFont("helvetica", "bold");
       pdf.setFontSize(10);
@@ -251,7 +246,6 @@ export default function PagamentoBoleto() {
         pdf.text(linha, margem, y + indice * 5);
       });
 
-      // Separação visual da ficha de compensação.
       y += 26;
       pdf.setLineWidth(0.5);
       pdf.setDrawColor(40, 40, 40);

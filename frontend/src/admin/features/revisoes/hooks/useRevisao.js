@@ -248,8 +248,6 @@ export const useRevisao = () => {
         setManuscrito(data.arquivoUrl ?? null);
         setRemoverArquivo(false);
       } else {
-        // Mantém a regra anterior: ausência de revisão significa
-        // que o usuário pode prosseguir com a operação.
         setRevisor(true);
         setRevisaoAtual(null);
         setApontamento("");

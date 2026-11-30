@@ -2,34 +2,26 @@ import { Navigate, Routes, Route } from "react-router-dom";
 import MainLayout from "../../components/MainLayout/MainLayout";
 import useAdmin from "../../../common/hooks/useAdmin";
 
-// Páginas de erro
 import NotFound from "../../../common/features/paginasErro/pages/NotFound/NotFound";
 import NaoAutorizado from "../../../common/features/paginasErro/pages/NaoAutorizado/NaoAutorizado";
 
-// Geral
 import BoasVindas from "../geral/pages/BoasVindas/BoasVindas.jsx";
 
-// Perfil
 import AlterarSenha from "../perfil/pages/AlterarSenha/AlterarSenha.jsx";
 import NovaSenha from "../perfil/pages/NovaSenha/NovaSenha";
 
-// Revisões
 import Revisoes from "../revisoes/pages/Revisoes/Revisoes";
 import NovaRevisao from "../revisoes/pages/NovaRevisao/NovaRevisao";
 import RevisaoById from "../revisoes/pages/RevisaoById/RevisaoById";
 
-// Livros
 import GerenciaLivros from "../livros/pages/GerenciaLivros/GerenciaLivros";
 import VisualizarLivro from "../livros/pages/VisualizarLivro/VisualizarLivro";
 
-// Usuários
 import GerenciaUsuarios from "../usuarios/pages/GerenciarUsuarios/GerenciarUsuarios.jsx";
 import VisualizarUsuario from "../usuarios/pages/VisualizarUsuario/VisualizarUsuario.jsx";
 
-// Vendas
 import Vendas from "../vendas/pages/Vendas/Vendas.jsx";
 
-// Financeiro
 import Graficos from "../financeiro/pages/Graficos/Graficos.jsx";
 import Financeiro from "../financeiro/pages/Financeiro/Financeiro.jsx";
 

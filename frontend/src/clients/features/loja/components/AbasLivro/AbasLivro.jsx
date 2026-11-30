@@ -10,8 +10,6 @@ const ABAS = [
   ["avaliacoes", "Avaliações"],
 ];
 
-// Abas da página de um livro. Recebe o objeto do useAvaliacoes da página
-// para que o resumo do topo também se atualize depois de avaliar.
 export default function AbasLivro({ livroId, descricao, autor, avaliacoes }) {
   const [aba, setAba] = useState("sinopse");
   const { resumo, buscarResumo } = avaliacoes;

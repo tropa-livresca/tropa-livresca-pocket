@@ -65,20 +65,15 @@ export default function Perfil() {
   const aplicarMascaraTelefone = (valor) => {
     if (!valor) return "";
 
-    // Remove tudo que não for dígito
     let numeros = valor.replace(/\D/g, "");
 
-    // Limita a 11 dígitos (DDD + 9 dígitos)
     numeros = numeros.slice(0, 11);
 
-    // Aplica a formatação de acordo com a quantidade de números
     if (numeros.length <= 10) {
-      // Formato fixo: (11) 1234-5678
       return numeros
         .replace(/(\d{2})(\d)/, "($1) $2")
         .replace(/(\d{4})(\d)/, "$1-$2");
     } else {
-      // Formato celular: (11) 91234-5678
       return numeros
         .replace(/(\d{2})(\d)/, "($1) $2")
         .replace(/(\d{5})(\d)/, "$1-$2");

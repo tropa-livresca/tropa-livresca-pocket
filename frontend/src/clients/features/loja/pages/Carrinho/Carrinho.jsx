@@ -23,15 +23,12 @@ export default function Carrinho() {
   const [modDeEntrega, setModDeEntrega] = useState("");
   const [erro, setErro] = useState("");
 
-  // Verifica se existem livros físicos no carrinho.
   const possuiLivroFisico = itens.some((item) => item.tipo === "Físico");
 
-  // Verifica se o usuário possui pelo menos um endereço.
   const possuiEndereco = enderecos.length > 0;
 
   const precisaCadastrarEndereco = possuiLivroFisico && !possuiEndereco;
 
-  // Valida os preços e as quantidades dos produtos.
   const carrinhoValido = itens.every((item) => {
     const preco = Number(item.preco);
     const quantidade = Number(item.quantidade);
@@ -44,7 +41,6 @@ export default function Carrinho() {
     );
   });
 
-  // Calcula o subtotal sem permitir valores inválidos.
   const subtotalSeguro = itens.reduce((total, item) => {
     const preco = Number(item.preco);
     const quantidade = Number(item.quantidade);
@@ -61,7 +57,6 @@ export default function Carrinho() {
     return total + preco * quantidade;
   }, 0);
 
-  // Obtém o valor da modalidade selecionada.
   const freteEscolhido =
     modDeEntrega === "sedex"
       ? Number(frete?.precoSedex)
@@ -69,7 +64,6 @@ export default function Carrinho() {
         ? Number(frete?.precoPac)
         : 0;
 
-  // Valida a disponibilidade e o valor do frete.
   const freteValido =
     !possuiLivroFisico ||
     (frete !== null &&
@@ -85,12 +79,10 @@ export default function Carrinho() {
     totalFinal >= 0 &&
     freteValido;
 
-  // Busca os endereços cadastrados.
   useEffect(() => {
     BuscarEnderecos();
   }, [BuscarEnderecos]);
 
-  // Calcula o frete quando houver livros físicos.
   useEffect(() => {
     if (possuiLivroFisico) {
       calcularFrete(itens);

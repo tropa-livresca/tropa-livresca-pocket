@@ -16,7 +16,6 @@ export default function TrocarSenha() {
     mensagem,
   } = useTrocarSenha();
 
-  // Estados individuais para controlar a visibilidade de cada campo
   const [mostrarSenhaAtual, setMostrarSenhaAtual] = useState(false);
   const [mostrarNovaSenha, setMostrarNovaSenha] = useState(false);
   const [mostrarConfirmarSenha, setMostrarConfirmarSenha] = useState(false);

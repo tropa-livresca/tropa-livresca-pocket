@@ -136,11 +136,11 @@ export default function DadosBancarios() {
     if (!valor) return "";
 
     return valor
-      .replace(/\D/g, "") // Remove tudo que não for número
-      .slice(0, 11) // Limita a 11 dígitos
-      .replace(/(\d{3})(\d)/, "$1.$2") // Coloca o primeiro ponto
-      .replace(/(\d{3})(\d)/, "$1.$2") // Coloca o segundo ponto
-      .replace(/(\d{3})(\d{1,2})$/, "$1-$2"); // Coloca o traço antes dos 2 últimos dígitos
+      .replace(/\D/g, "")
+      .slice(0, 11)
+      .replace(/(\d{3})(\d)/, "$1.$2")
+      .replace(/(\d{3})(\d)/, "$1.$2")
+      .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
   };
 
   const aplicarMascaraAgencia = (valor) => {
