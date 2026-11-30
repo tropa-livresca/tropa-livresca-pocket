@@ -16,8 +16,5 @@
     "concurrently": "^9.2.1",
     "eslint-config-prettier": "^10.1.8",
     "prettier": "^3.9.10"
-  },
-  "dependencies": {
-    "bcryptjs": "^3.0.3"
   }
 }
