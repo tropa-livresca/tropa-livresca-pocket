@@ -5,7 +5,7 @@ import Carregando from "../../../../components/Carregando/Carregando.jsx";
 import styles from "./DadosBancarios.module.css";
 import { useNavigate } from "react-router-dom";
 import { usePopup } from "../../../../../admin/components/PopUp/usePopup.js";
-import { Popup } from "../../../../components/PopUp/Popup.jsx";
+import Popup from "../../../../components/PopUp/Popup.jsx";
 
 const formularioInicial = {
   CPF: "",
