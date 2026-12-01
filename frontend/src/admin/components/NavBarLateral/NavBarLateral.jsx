@@ -26,6 +26,9 @@ export default function NavBarLateral() {
           </Link>
         </div>
         <div className={styles.titulo}>Geral</div>
+        <Link to="/admin/" className={styles.linkMenu}>
+          <div className={styles.itemMenu}>Início</div>
+        </Link>
 
         {isMaster && (
           <Link to="/admin/usuarios">

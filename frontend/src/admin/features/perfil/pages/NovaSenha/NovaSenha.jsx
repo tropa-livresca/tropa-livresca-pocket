@@ -9,6 +9,8 @@ import { FaEye, FaEyeSlash } from "react-icons/fa";
 import styles from "./NovaSenha.module.css";
 
 export default function NovaSenha() {
+  const { popup, mostrarPopup, fecharPopup } = usePopup();
+
   const {
     novaSenha,
     confirmarSenha,
@@ -16,9 +18,7 @@ export default function NovaSenha() {
     setConfirmarSenha,
     criarNovaSenha,
     erro,
-  } = useNovaSenha();
-
-  const { popup, fecharPopup } = usePopup();
+  } = useNovaSenha(mostrarPopup);
 
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [mostrarConfirmarSenha, setMostrarConfirmarSenha] = useState(false);

@@ -1,12 +1,10 @@
 import { useState, useCallback } from "react";
-import { usePopup } from "../../../components/PopUp/usePopup.js";
 import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../../../../common/services/api";
 import useAdmin from "../../../../common/hooks/useAdmin";
 
-export const useNovaSenha = () => {
+export const useNovaSenha = (mostrarPopup) => {
   const navigate = useNavigate();
-  const { mostrarPopup } = usePopup();
   const { setUser } = useAdmin();
 
   const [novaSenha, setNovaSenha] = useState("");

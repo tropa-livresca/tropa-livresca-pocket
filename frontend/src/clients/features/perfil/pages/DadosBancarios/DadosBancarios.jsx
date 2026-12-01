@@ -4,6 +4,8 @@ import { useDadosBancarios } from "../../hooks/useDadosBancarios.js";
 import Carregando from "../../../../components/Carregando/Carregando.jsx";
 import styles from "./DadosBancarios.module.css";
 import { useNavigate } from "react-router-dom";
+import { usePopup } from "../../../../../admin/components/PopUp/usePopup.js";
+import { Popup } from "../../../../components/PopUp/Popup.jsx";
 
 const formularioInicial = {
   CPF: "",
@@ -15,26 +17,25 @@ const formularioInicial = {
 };
 
 export default function DadosBancarios() {
+  const { popup, mostrarPopup, fecharPopup } = usePopup();
+
   const {
     criarConta,
     alterarDadosConta,
     carregando,
     buscarDadosBancarios,
     dadosBancarios,
-    erro: erroConsulta,
-  } = useDadosBancarios();
+  } = useDadosBancarios(mostrarPopup);
 
   const navigate = useNavigate();
 
   const [dadosFormulario, setDadosFormulario] = useState(formularioInicial);
   const [salvando, setSalvando] = useState(false);
-  const [mensagem, setMensagem] = useState("");
-  const [erro, setErro] = useState("");
   const [aberto, setAberto] = useState(false);
 
   useEffect(() => {
     buscarDadosBancarios();
-  }, []);
+  }, [buscarDadosBancarios]);
 
   useEffect(() => {
     const dados =
@@ -73,28 +74,22 @@ export default function DadosBancarios() {
       ...anterior,
       [name]: value,
     }));
-
-    setErro("");
-    setMensagem("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    setErro("");
-    setMensagem("");
-
-    const {
-      CPF,
-      nome_completo,
-      numero_banco,
-      numero_agencia,
-      numero_conta,
-      tipo_conta,
-    } = dadosFormulario;
-
     try {
       setSalvando(true);
+
+      const {
+        CPF,
+        nome_completo,
+        numero_banco,
+        numero_agencia,
+        numero_conta,
+        tipo_conta,
+      } = dadosFormulario;
 
       if (existeConta) {
         await alterarDadosConta(
@@ -105,8 +100,6 @@ export default function DadosBancarios() {
           numero_conta,
           tipo_conta,
         );
-
-        setMensagem("Dados bancários atualizados com sucesso.");
       } else {
         await criarConta(
           CPF,
@@ -116,14 +109,11 @@ export default function DadosBancarios() {
           numero_conta,
           tipo_conta,
         );
-
-        setMensagem("Dados bancários cadastrados com sucesso.");
       }
 
       await buscarDadosBancarios();
     } catch (error) {
       console.error("Erro ao salvar dados bancários:", error);
-      setErro(error?.message || "Não foi possível salvar os dados bancários.");
     } finally {
       setSalvando(false);
     }
@@ -186,11 +176,6 @@ export default function DadosBancarios() {
       </div>
 
       <div className={styles.container}>
-        {erroConsulta && !erro && (
-          <p role="alert" className={`${styles.mensagem2} ${styles.erro}`}>
-            {erroConsulta}
-          </p>
-        )}
         <form onSubmit={handleSubmit} className={styles.form}>
           <legend className={styles.legend}>Preencha os campos abaixo</legend>
 
@@ -331,18 +316,6 @@ export default function DadosBancarios() {
             </div>
           </div>
 
-          {erro && (
-            <p className={`${styles.mensagem} ${styles.erro}`} role="alert">
-              {erro}
-            </p>
-          )}
-
-          {mensagem && (
-            <p className={`${styles.mensagem} ${styles.sucesso}`} role="status">
-              {mensagem}
-            </p>
-          )}
-
           <button type="submit" disabled={salvando}>
             {salvando
               ? "Salvando..."
@@ -352,6 +325,13 @@ export default function DadosBancarios() {
           </button>
         </form>
       </div>
+      {popup && (
+        <Popup
+          tipo={popup.tipo}
+          mensagem={popup.mensagem}
+          fechar={fecharPopup}
+        />
+      )}
     </main>
   );
 }

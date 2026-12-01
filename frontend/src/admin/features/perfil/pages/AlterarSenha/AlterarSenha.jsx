@@ -7,6 +7,8 @@ import { FaEye, FaEyeSlash } from "react-icons/fa";
 import DescricaoTela from "../../../../../clients/components/DescricaoTela/DescricaoTela.jsx";
 
 export default function AlterarSenha() {
+  const { popup, mostrarPopup, fecharPopup } = usePopup();
+
   const {
     alterarSenhaAntiga,
     novaSenha,
@@ -18,9 +20,7 @@ export default function AlterarSenha() {
     email,
     setEmail,
     carregando,
-  } = useNovaSenha();
-
-  const { popup, fecharPopup } = usePopup();
+  } = useNovaSenha(mostrarPopup);
 
   const [mostrarSenhaAntiga, setMostrarSenhaAntiga] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
