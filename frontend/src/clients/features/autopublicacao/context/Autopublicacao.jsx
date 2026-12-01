@@ -242,6 +242,54 @@ export const AutopublicacaoProvider = ({ children }) => {
     });
   }, []);
 
+  const cancelarAutopublicacao = useCallback(async () => {
+    try {
+      if (userId) {
+        await removerRascunho(userId);
+
+        localStorage.removeItem(chaveRascunho("etapa"));
+      }
+
+      // Limpa os dados do formulário.
+      setDadosLivro({
+        detalhes: {
+          idioma: "",
+          titulo: "",
+          subtitulo: "",
+          ISBN: "",
+          colaboradores: [],
+          descricao: "",
+          direitoPublicacao: "",
+          categoria: "",
+        },
+        conteudo: {
+          manuscrito: null,
+          capa: {
+            frente: null,
+            verso: null,
+          },
+        },
+        orcamento: {
+          valorLivroFisico: "",
+          valorLivroDigital: "",
+          numeroPaginas: "",
+        },
+      });
+
+      setEtapa(1);
+      setRascunhoUsuarioId(null);
+      setIsEdicao(false);
+      setEstadoAtualLivro(null);
+      setErro(null);
+
+      mostrarPopup("sucesso", "Rascunho cancelado com sucesso.");
+    } catch (error) {
+      console.error("Erro ao cancelar rascunho:", error);
+
+      mostrarPopup("erro", "Não foi possível cancelar o rascunho.");
+    }
+  }, [userId, chaveRascunho, mostrarPopup]);
+
   const detalhes = dadosLivro.detalhes;
 
   const conteudo = dadosLivro.conteudo;
@@ -526,6 +574,8 @@ export const AutopublicacaoProvider = ({ children }) => {
         irParaProximaEtapa,
 
         voltarEtapa,
+
+        cancelarAutopublicacao,
 
         irParaEtapaEspecifica,
 
