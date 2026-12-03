@@ -236,10 +236,6 @@ export default function PagamentoBoleto() {
 
       pdf.setFont("helvetica", "normal");
       pdf.setFontSize(8);
-      
-      instrucoes.forEach((linha, indice) => {
-        pdf.text(linha, margem, y + indice * 5);
-      });
 
       y += 26;
       pdf.setLineWidth(0.5);
