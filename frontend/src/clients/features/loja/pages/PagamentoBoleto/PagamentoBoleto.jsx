@@ -236,12 +236,7 @@ export default function PagamentoBoleto() {
 
       pdf.setFont("helvetica", "normal");
       pdf.setFontSize(8);
-      const instrucoes = [
-        "1. Este documento foi gerado para fins de demonstração.",
-        "2. Não utilize este documento para efetuar pagamentos.",
-        "3. Não existe registro de cobrança em instituição bancária.",
-        "4. A confirmação ocorre exclusivamente no ambiente simulado.",
-      ];
+      
       instrucoes.forEach((linha, indice) => {
         pdf.text(linha, margem, y + indice * 5);
       });
@@ -295,7 +290,7 @@ export default function PagamentoBoleto() {
       pdf.setFont("helvetica", "normal");
       pdf.setFontSize(8);
       pdf.text(
-        "Tropa Livresca • Pagamento exclusivamente simulado",
+        "Tropa Livresca • Pagamento",
         largura / 2,
         y + 6,
         { align: "center" },
@@ -330,7 +325,7 @@ export default function PagamentoBoleto() {
 
       if (!pago) {
         setErroLocal(
-          "Não foi possível confirmar o pagamento simulado do pedido.",
+          "Não foi possível confirmar o pagamento do pedido.",
         );
         return;
       }
@@ -354,11 +349,11 @@ export default function PagamentoBoleto() {
       });
     } catch (erro) {
       console.error(
-        "[PagamentoBoleto] Erro ao confirmar pagamento simulado:",
+        "[PagamentoBoleto] Erro ao confirmar pagamento:",
         erro,
       );
       setErroLocal(
-        "Ocorreu um erro ao confirmar o pagamento simulado. Tente novamente.",
+        "Ocorreu um erro ao confirmar o pagamento. Tente novamente.",
       );
     } finally {
       setConfirmandoPagamento(false);
@@ -485,7 +480,7 @@ export default function PagamentoBoleto() {
             ? "Processando..."
             : pagamentoConfirmado
               ? "Pagamento confirmado"
-              : "Confirmar pagamento (simulado)"}
+              : "Confirmar pagamento"}
         </button>
       </section>
     </main>

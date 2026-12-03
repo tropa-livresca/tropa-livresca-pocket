@@ -162,7 +162,7 @@ export default function Compra() {
                   onClick={handlePagar}
                   disabled={carregando}
                 >
-                  {carregando ? "Processando..." : "Pagar (simulado)"}
+                  {carregando ? "Processando..." : "Pagar"}
                 </button>
 
                 <p className={styles.nota}>

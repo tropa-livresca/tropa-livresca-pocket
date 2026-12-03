@@ -24,7 +24,7 @@ export default function BotaoComprar({
   const textoBotao = carregando
     ? "Processando..."
     : pedidoCriado && !sempreConfirmar
-      ? "Pagar (simulado)"
+      ? "Pagar"
       : pedidoCriado
         ? "Continuar com o pagamento"
         : "Finalizar compra";
